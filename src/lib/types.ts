@@ -59,6 +59,8 @@ export type Review = {
   id: string;
   body: string;
   flour_tips: string | null;
+  /** 実際に焼いたときの写真。自前撮影分をpublic配下に置く想定（flour_brands.image_urlと同様） */
+  image_url: string | null;
   author_name: string;
   author_type: ReviewAuthorType;
   created_at: string;

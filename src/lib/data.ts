@@ -16,7 +16,7 @@ import type {
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const REVIEW_SELECT = `reviews:reviews(id, body, flour_tips, author_name, author_type, created_at)`;
+const REVIEW_SELECT = `reviews:reviews(id, body, flour_tips, image_url, author_name, author_type, created_at)`;
 
 /** メーカーはマスタ（makers）にあるため、銘柄取得時は常に埋め込む */
 const MAKER_SELECT = `maker:makers(id, name)`;

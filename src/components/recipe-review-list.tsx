@@ -77,6 +77,15 @@ export function RecipeReviewList({ entries }: { entries: ReviewEntry[] }) {
               <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-stone-700">
                 {entry.review.body}
               </p>
+              {entry.review.image_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={entry.review.image_url}
+                  alt="焼いたときの写真"
+                  loading="lazy"
+                  className="mt-2 max-h-80 w-full rounded-md object-contain"
+                />
+              )}
               {entry.review.flour_tips && (
                 <p className="mt-2 rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">
                   米粉の工夫：{entry.review.flour_tips}
