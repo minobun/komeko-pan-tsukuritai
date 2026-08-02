@@ -22,6 +22,7 @@ function makeReview(): Review {
     id: "review-1",
     body: "おいしい",
     flour_tips: null,
+    image_url: null,
     author_name: "運営者",
     author_type: "operator",
     created_at: "2026-01-01T00:00:00Z",
