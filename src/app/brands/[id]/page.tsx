@@ -7,6 +7,7 @@ import { BrandImage } from "@/components/brand-image";
 import { BrandRecipeCard } from "@/components/brand-recipe-card";
 import { BrandRecipeList } from "@/components/brand-recipe-list";
 import { JsonLd } from "@/components/json-ld";
+import { describeBrand } from "@/lib/ai-summary";
 import { buildBreadcrumbSchema } from "@/lib/structured-data";
 import {
   getFlourBrandById,
@@ -55,8 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${name}で作る米粉パン（${breadTypeLabel}）｜成分とレシピ${confirmed.length}件`
       : `${name}｜成分と作れる米粉パンレシピ`,
     description:
-      brand.note?.slice(0, 120) ??
-      `${name}の成分情報（製パン用グルテン・サイリウムの有無）と、この米粉で作れる米粉パンレシピ${confirmed.length}件の逆引き一覧。`,
+      brand.note?.slice(0, 120) ?? describeBrand(brand, confirmed.length),
     path: `/brands/${brand.id}`,
     type: "article",
   });
@@ -103,6 +103,10 @@ export default async function BrandDetailPage({ params }: Props) {
           <h1 className="mt-1 text-2xl font-bold text-stone-900">
             {brand.product_name}
           </h1>
+          {/* AIの回答・検索結果に引用されやすいよう、事実だけの要約を1文で置く */}
+          <p className="mt-2 text-sm leading-relaxed text-stone-600">
+            {describeBrand(brand, confirmedRecipes.length)}
+          </p>
           <div className="mt-3">
             <BrandChips brand={brand} />
           </div>
