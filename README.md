@@ -28,7 +28,7 @@ npm run dev
 | `VERCEL_URL` / `VERCEL_ENV` | Vercelが自動設定（プレビューURL・環境判定） | 設定不要 |
 
 `scripts/check-links.mjs`（CI専用）は上記とは別に `SUPABASE_URL` /
-`SUPABASE_SERVICE_ROLE_KEY` / `SITE_URL` / `REVALIDATE_SECRET` を使う
+`SUPABASE_SECRET_KEY` / `SITE_URL` / `REVALIDATE_SECRET` を使う
 （下記「必要なリポジトリシークレット」参照）。
 
 ## リンク死活チェック（WBS 6.4）
@@ -48,7 +48,7 @@ npm run dev
 | シークレット | 用途 | 必須 |
 | --- | --- | --- |
 | `SUPABASE_URL` | Supabaseプロジェクトのurl | ✅ |
-| `SUPABASE_SERVICE_ROLE_KEY` | statusの更新（RLSをバイパスするため service_role が必要） | ✅ |
+| `SUPABASE_SECRET_KEY` | statusの更新（RLSをバイパスするため service_role が必要） | ✅ |
 | `SITE_URL` | 更新後にISRキャッシュを再検証する対象 | 任意 |
 | `REVALIDATE_SECRET` | 同上（`/api/revalidate` のシークレット） | 任意 |
 
@@ -60,4 +60,4 @@ npm run dev
 
 - **反映:** `data/` の変更が main に入ると `.github/workflows/data-sync.yml` が Supabase に反映する（ファイルが正。ファイルにない行は削除。1テーブル10件を超える削除は安全のため止まる）。反映後に `/api/revalidate` でサイトのキャッシュを更新する。`data/` だけの変更では Vercel のビルドは走らない。
 - **書き出し:** Actions タブの "Data export" を手動実行すると、今のDBの中身を `data/` に書き出したブランチができる。初回の取り込みや、DBとのずれの確認に使う。
-- **必要なシークレット:** `SUPABASE_URL`、`SUPABASE_ANON_KEY`（書き出し用・読み取りのみ）、`SUPABASE_SERVICE_ROLE_KEY`（反映用）、任意で `SITE_URL` と `REVALIDATE_SECRET`。
+- **必要なシークレット:** `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`（書き出し用・読み取りのみ）、`SUPABASE_SECRET_KEY`（反映用）、任意で `SITE_URL` と `REVALIDATE_SECRET`。

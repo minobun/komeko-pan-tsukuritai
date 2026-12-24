@@ -5,7 +5,7 @@
 //
 // 必要な環境変数:
 //   SUPABASE_URL              … Supabaseプロジェクトのurl
-//   SUPABASE_SERVICE_ROLE_KEY … 書き込みにはRLSをバイパスするキーが要る
+//   SUPABASE_SECRET_KEY … 書き込みにはRLSをバイパスするキーが要る
 //   SITE_URL, REVALIDATE_SECRET … 任意。あれば反映後にサイトのキャッシュを再検証する
 import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
@@ -22,7 +22,7 @@ function requireEnv(name) {
 
 const supabase = createClient(
   requireEnv("SUPABASE_URL"),
-  requireEnv("SUPABASE_SERVICE_ROLE_KEY"),
+  requireEnv("SUPABASE_SECRET_KEY"),
   { auth: { persistSession: false } },
 );
 

@@ -1,9 +1,9 @@
 // Supabase → data/*.json に書き出す（データをファイル管理に移すとき・ずれを確認するとき用）。
-// 読み取りだけなので anon キーで足りる（全テーブルが匿名読み取り可のRLS）。
+// 読み取りだけなので Publishable key で足りる（全テーブルが匿名読み取り可のRLS）。
 //
 // 必要な環境変数:
 //   SUPABASE_URL      … Supabaseプロジェクトのurl
-//   SUPABASE_ANON_KEY … 匿名キー（読み取り専用）
+//   SUPABASE_PUBLISHABLE_KEY … Publishable key（読み取り専用。旧 anon キーの後継）
 import { mkdir, writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { TABLES, serializeRows } from "./data-tables.mjs";
@@ -17,7 +17,7 @@ function requireEnv(name) {
   return value;
 }
 
-const supabase = createClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_ANON_KEY"), {
+const supabase = createClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_PUBLISHABLE_KEY"), {
   auth: { persistSession: false },
 });
 
