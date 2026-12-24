@@ -59,5 +59,6 @@ npm run dev
 レシピ・銘柄などのデータは `data/<テーブル名>.json` で管理し、PRでレビューしてから反映する。
 
 - **反映:** `data/` の変更が main に入ると `.github/workflows/data-sync.yml` が Supabase に反映する（ファイルが正。ファイルにない行は削除。1テーブル10件を超える削除は安全のため止まる）。反映後に `/api/revalidate` でサイトのキャッシュを更新する。`data/` だけの変更では Vercel のビルドは走らない。
+- **テーブル変更:** `supabase/migrations/` に追加したマイグレーションも、main に入ると同じワークフローがデータの反映より先に `supabase db push` で本番DBに当てる（未適用のものだけ）。手元で `npx supabase db push` を打つ必要はない。
 - **書き出し:** Actions タブの "Data export" を手動実行すると、今のDBの中身を `data/` に書き出したブランチができる。初回の取り込みや、DBとのずれの確認に使う。
-- **必要なシークレット:** `SUPABASE_URL`、`SUPABASE_ANON_KEY`（書き出し用・読み取りのみ）、`SUPABASE_SERVICE_ROLE_KEY`（反映用）、任意で `SITE_URL` と `REVALIDATE_SECRET`。
+- **必要なシークレット:** `SUPABASE_URL`、`SUPABASE_ANON_KEY`（書き出し用・読み取りのみ）、`SUPABASE_SERVICE_ROLE_KEY`（反映用）、`SUPABASE_DB_URL`（テーブル変更用。DBの接続文字列）、任意で `SITE_URL` と `REVALIDATE_SECRET`。
