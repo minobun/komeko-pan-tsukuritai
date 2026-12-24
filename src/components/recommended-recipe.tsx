@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { getIngredientLabels, isGlutenFree, type RecommendedRecipe } from "@/lib/types";
+import {
+  formatBrandName,
+  getIngredientLabels,
+  getSpecifiedBrands,
+  isGlutenFree,
+  type RecommendedRecipe,
+} from "@/lib/types";
 import { Tag, TagGroup } from "./tag";
 
 /**
@@ -7,6 +13,7 @@ import { Tag, TagGroup } from "./tag";
  * （data/recipes.json を直すPRで切り替えられる）。色は3トーン＋アクセントの範囲に収める
  */
 export function RecommendedRecipeCard({ recipe }: { recipe: RecommendedRecipe }) {
+  const brands = getSpecifiedBrands(recipe);
   return (
     <section
       aria-labelledby="recommended-heading"
@@ -30,6 +37,29 @@ export function RecommendedRecipeCard({ recipe }: { recipe: RecommendedRecipe })
       <p className="mt-3 text-sm leading-relaxed text-stone-700">
         {recipe.recommend_note}
       </p>
+      {/* 運営者が実際に作ったときの記録。リンク集にはない、このサイトだけの中身 */}
+      {recipe.memo && (
+        <p className="mt-3 border-l-2 border-stone-200 pl-3 text-sm leading-relaxed text-stone-700">
+          <span className="text-stone-500">作ったときのメモ：</span>
+          {recipe.memo}
+        </p>
+      )}
+      {brands.length > 0 && (
+        <p className="mt-3 text-sm text-stone-600">
+          <span className="text-stone-500">使った米粉：</span>
+          {brands.map((brand, i) => (
+            <span key={brand.id}>
+              {i > 0 && "、"}
+              <Link
+                href={`/brands/${brand.id}`}
+                className="text-amber-800 underline decoration-stone-300 underline-offset-2 hover:decoration-amber-800"
+              >
+                {formatBrandName(brand)}
+              </Link>
+            </span>
+          ))}
+        </p>
+      )}
       <div className="mt-3">
         <TagGroup label="材料">
           {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}

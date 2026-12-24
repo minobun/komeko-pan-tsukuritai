@@ -11,7 +11,7 @@ const recipe = {
   url: "https://example.com/recipe",
   site_name: "Instagram",
   author_name: "ハセ",
-  memo: null,
+  memo: "砂糖を減らし、発酵を長めにとった。",
   recommend_note: "油を使わず、サイリウムなしで焼ける米粉食パンです。",
   uses_psyllium: false,
   uses_gluten: false,
@@ -19,7 +19,19 @@ const recipe = {
   created_at: "2026-01-01T00:00:00Z",
   bread_type: { id: "bt", name: "食パン" },
   flours: [],
-  specified_flours: [],
+  specified_flours: [
+    {
+      source: "text",
+      brand: {
+        id: "brand-1",
+        maker: { id: "m", name: "富澤商店" },
+        product_name: "パン用米粉",
+        has_gluten: false,
+        has_psyllium: false,
+        is_discontinued: false,
+      },
+    },
+  ],
 } as RecommendedRecipe;
 
 describe("RecommendedRecipeCard", () => {
@@ -27,6 +39,10 @@ describe("RecommendedRecipeCard", () => {
     render(<RecommendedRecipeCard recipe={recipe} />);
     const section = screen.getByRole("region", { name: "運営者のおすすめ" });
     expect(within(section).getByText(recipe.recommend_note)).toBeDefined();
+    expect(within(section).getByText("砂糖を減らし、発酵を長めにとった。")).toBeDefined();
+    expect(
+      within(section).getByRole("link", { name: "富澤商店 パン用米粉" }).getAttribute("href"),
+    ).toBe("/brands/brand-1");
     expect(within(section).getByText("サイリウムなし")).toBeDefined();
     expect(within(section).getByText("油なし")).toBeDefined();
     const link = within(section).getByRole("link", { name: /Instagramでレシピを見る/ });
