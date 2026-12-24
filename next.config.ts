@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
+import { buildHeaderRules } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async headers() {
+    return buildHeaderRules();
+  },
 };
 
 export default nextConfig;
