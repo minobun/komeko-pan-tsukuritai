@@ -1,5 +1,8 @@
-# data/*.json の変更がmainに入ったら、Supabaseに反映する。
-# ファイルが正。ファイルにない行はDBから消す（1テーブル10件を超える削除は止める）。
+# mainに入った変更をSupabaseに反映する。
+# 1. supabase/migrations/ のテーブル変更（未適用のものだけ。なければ何もしない）
+# 2. data/*.json のデータ。ファイルが正。ファイルにない行はDBから消す
+#    （1テーブル10件を超える削除は止める）
+# テーブル変更を先に当てるので、同じPRで形とデータを一緒に変えても順番が崩れない。
 name: Data sync
 
 on:
@@ -7,7 +10,13 @@ on:
     branches: [main]
     paths:
       - "data/**"
+      - "supabase/migrations/**"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "確認だけ（DBに当てるマイグレーションを表示するだけで、何も変えない）"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sync:
+  migrate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -27,11 +36,44 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
+
+      # CLIは公開から30日以上たった版に固定する（Dependabotのcooldownと同じ考え方）
+      - name: Apply migrations
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: npx --yes supabase@3.3.0 db push --db-url "$SUPABASE_DB_URL" --yes $DRY_RUN
+
+  sync:
+    needs: migrate
+    # 確認だけのときはデータに触らない
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 2
+
+      # テーブル変更だけのときはデータを書き直さない（updated_atが無駄に変わるため）
+      - name: Check data changes
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git diff --quiet HEAD^ HEAD -- data/; then
+            echo "data=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.changed.outputs.data == 'true'
+        with:
+          node-version-file: .node-version
           cache: npm
 
       - run: npm ci
+        if: steps.changed.outputs.data == 'true'
 
       - name: Sync data to Supabase
+        if: steps.changed.outputs.data == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
