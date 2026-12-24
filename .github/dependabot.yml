@@ -1,0 +1,26 @@
+# 依存パッケージの更新を自動でPRにする（更新の溜まりすぎを防ぐ）
+# マージ前に test ワークフローが通ることを確認する
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    groups:
+      # minor・patch はまとめて1本のPRにする（majorは個別に確認する）
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
