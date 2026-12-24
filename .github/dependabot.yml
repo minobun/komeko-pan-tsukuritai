@@ -10,6 +10,9 @@ updates:
       time: "09:00"
       timezone: Asia/Tokyo
     open-pull-requests-limit: 5
+    # サプライチェーン攻撃対策: 公開から30日経った版だけを更新対象にする
+    cooldown:
+      default-days: 30
     groups:
       # minor・patch はまとめて1本のPRにする（majorは個別に確認する）
       minor-and-patch:
@@ -24,6 +27,9 @@ updates:
       day: monday
       time: "09:00"
       timezone: Asia/Tokyo
+    # サプライチェーン攻撃対策: 公開から30日経った版だけを更新対象にする
+    cooldown:
+      default-days: 30
     groups:
       # Actionsの更新は種類を問わず1本のPRにまとめる
       actions:
