@@ -1,0 +1,45 @@
+# Supabaseの今のデータを data/*.json に書き出し、ブランチにプッシュする（手動実行）。
+# 初回の取り込みと、DBとファイルのずれを確認したいときに使う。
+# 読み取りだけなので anon キー（SUPABASE_ANON_KEY）で動く。
+name: Data export
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+
+      - name: Export Supabase data
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: node scripts/data-export.mjs
+
+      - name: Push to a branch
+        run: |
+          branch="data/export-$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data
+          if git diff --cached --quiet; then
+            echo "DBとファイルに差分はありません" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "data: Supabaseの現在のデータを書き出す"
+          git push origin "$branch"
+          echo "ブランチ \`$branch\` にプッシュしました。PRを作って中身を確認してください" >> "$GITHUB_STEP_SUMMARY"
