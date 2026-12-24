@@ -45,7 +45,7 @@ flowchart LR
 - **ISR**: 全ページが `export const revalidate = 300`（5分）。Supabase への fetch はすべて
   キャッシュタグ `supabase` 付きで Data Cache に載る（`src/lib/supabase.ts`）。
 - **手動再検証**: DB更新を5分待たずに反映したいときは
-  `POST /api/revalidate?secret=<REVALIDATE_SECRET>` でタグごと無効化する。
+  `POST /api/revalidate`（`Authorization: Bearer <REVALIDATE_SECRET>` ヘッダー付き） でタグごと無効化する。
 - **フォールバック**: Supabase 未設定・休止・障害時もサイト表示は継続する。
   データ取得層（`src/lib/data.ts`）が失敗時に空配列/nullを返す（spec §6）。
 - **リンク死活チェック**: `link-check.yml` が週1で `scripts/check-links.mjs` を実行し、
