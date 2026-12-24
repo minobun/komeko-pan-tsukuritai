@@ -143,9 +143,42 @@ export type BrandRecipe = {
 type BrandMaker = Pick<FlourBrand, "maker">;
 type BrandDisplayName = BrandMaker & Pick<FlourBrand, "product_name">;
 
-/** メーカー名。メーカー未取得でも表示を壊さないよう空文字を返す */
+/** データ上「メーカーが分からない」ことを表すメーカー名 */
+const UNKNOWN_MAKER_NAME = "不明";
+
+/**
+ * メーカー名。メーカー未取得や「不明」のときは空文字を返す。
+ * 「不明」を名前として出すと、販売状況の「不明」と見分けがつかないため（issue #143）
+ */
 export function getMakerName(brand: BrandMaker): string {
-  return brand.maker?.name ?? "";
+  const name = brand.maker?.name ?? "";
+  return name === UNKNOWN_MAKER_NAME ? "" : name;
+}
+
+/** 銘柄名の上に出す小見出し。メーカーが分からないときは「メーカー不明」と書く */
+export function getMakerLabel(brand: BrandMaker): string {
+  return getMakerName(brand) || "メーカー不明";
+}
+
+/** 文の区切り（。！？と、その全角・半角の連続）で分け、空白を除いて比べる */
+function splitSentences(text: string): string[] {
+  return text.replace(/\s+/g, "").match(/[^。．！？!?]+[。．！？!?]*/g) ?? [];
+}
+
+/**
+ * 運営者コメントの文がすべて、どれか1件の感想の本文に含まれているか。
+ * 含まれていれば同じ文が2回出るので、コメント側を出さない（issue #143）
+ */
+export function isMemoRepeatedInReviews(
+  memo: string,
+  reviewBodies: string[],
+): boolean {
+  const sentences = splitSentences(memo);
+  if (sentences.length === 0) return false;
+  return reviewBodies.some((body) => {
+    const flat = body.replace(/\s+/g, "");
+    return sentences.every((sentence) => flat.includes(sentence));
+  });
 }
 
 /** 一覧・構造化データで使う「メーカー名 商品名」形式の表示名 */

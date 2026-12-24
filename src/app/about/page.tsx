@@ -1,30 +1,36 @@
 import { BakedBadge } from "@/components/baked-badge";
 import { SpecifiedFlourBadge } from "@/components/specified-flour-badge";
+import { Tag } from "@/components/tag";
 import { GLOSSARY_TERMS } from "@/lib/glossary";
 import { buildPageMetadata } from "@/lib/metadata";
 import { CONTACT_FORM_URL, SITE_NAME } from "@/lib/site";
 
 export const metadata = buildPageMetadata({
-  title: "About・運営ポリシー",
+  title: "このサイトについて・運営ポリシー",
   description: `${SITE_NAME}の運営ポリシー。掲載情報の調査方法、著作権の考え方、削除依頼・お問い合わせ窓口、広告表記について。米粉・吸水率・サイリウムなど米粉パンの用語集も掲載しています。`,
   path: "/about",
 });
 
 export default function AboutPage() {
   return (
-    <article className="mx-auto max-w-3xl">
-      <h1 className="text-2xl font-bold text-stone-900">
-        About・運営ポリシー
-      </h1>
+    // 左端をヘッダー・ほかのページと揃えるため、中央寄せにしない（issue #143）
+    <article className="max-w-3xl">
+      <h1 className="text-2xl font-bold text-stone-900">このサイトについて</h1>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold text-stone-900">このサイトについて</h2>
-        <p className="mt-2 text-sm leading-relaxed text-stone-700">
-          {SITE_NAME}
-          は、米粉パンのレシピと「そのレシピで実際に使われている米粉銘柄」の紐付け情報をまとめた個人運営のキュレーションサイトです。
-          米粉は銘柄によって吸水率などの性質が異なるため、同じレシピでも仕上がりが変わります。サイリウムや油を使うかどうかはレシピ側で決まる一方、レシピで指定された銘柄そのものは手に入りにくいことも少なくありません。
-          銘柄からレシピを逆引きできるようにすることで、「家にある米粉で何が作れるか分からない」という悩みを解決することを目指しています。
-        </p>
+        <h2 className="text-lg font-bold text-stone-900">サイトの目的</h2>
+        <div className="mt-2 space-y-2 text-sm leading-relaxed text-stone-700">
+          <p>
+            {SITE_NAME}
+            は、米粉パンのレシピと「そのレシピで実際に使われている米粉銘柄」の紐付け情報をまとめた個人運営のキュレーションサイトです。
+          </p>
+          <p>
+            米粉は銘柄によって吸水率などの性質が異なるため、同じレシピでも仕上がりが変わります。サイリウムや油を使うかどうかはレシピ側で決まる一方、レシピで指定された銘柄そのものは手に入りにくいことも少なくありません。
+          </p>
+          <p>
+            銘柄からレシピを逆引きできるようにすることで、「家にある米粉で何が作れるか分からない」という悩みを解決することを目指しています。
+          </p>
+        </div>
       </section>
 
       <section className="mt-8">
@@ -46,9 +52,7 @@ export default function AboutPage() {
           </li>
           <li>
             <span className="mr-1 inline-flex align-middle">
-              <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
-                作れるかも？
-              </span>
+              <Tag tone="quiet">作れるかも？</Tag>
             </span>
             はレシピに銘柄の記載はないものの、運営者がその米粉でも作れると考えて独自に紐付けたものです。レシピ側が指定している銘柄ではありません。
           </li>
@@ -57,6 +61,19 @@ export default function AboutPage() {
               <BakedBadge />
             </span>
             は運営者が実際にその銘柄で試作し、感想を掲載しているものです。
+          </li>
+          <li>
+            <span className="mr-1 inline-flex align-middle">
+              <Tag tone="notice">廃番</Tag>
+            </span>
+            は販売が終わったと思われる銘柄、
+            <span className="mx-1 inline-flex align-middle">
+              <Tag tone="quiet">販売状況不明</Tag>
+            </span>
+            は今も売られているか確認できていない銘柄です。メーカーが分からない銘柄は「メーカー不明」と表示しています。
+          </li>
+          <li>
+            ラベルは種類ごとに行を分けています。レシピでは「材料」（グルテン・サイリウム・油の有無）と「確認」（銘柄の根拠・運営者の試作）、米粉の銘柄では「成分」（グルテン・サイリウム・用途）と「販売」です。
           </li>
           <li>
             メーカー名・商品名は事実の参照として記載しており、各メーカーとの提携・公認関係はありません。
@@ -99,7 +116,7 @@ export default function AboutPage() {
             href={CONTACT_FORM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex rounded-full bg-amber-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-800"
+            className="mt-4 inline-flex rounded-full bg-amber-800 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-900"
           >
             お問い合わせフォームを開く ↗
           </a>

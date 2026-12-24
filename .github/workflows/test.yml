@@ -26,3 +26,6 @@ jobs:
       - run: npm ci
 
       - run: npm test
+
+      # 型の誤りはVercelのビルドで初めて分かると原因を追いにくいので、ここでも確かめる
+      - run: npx tsc --noEmit

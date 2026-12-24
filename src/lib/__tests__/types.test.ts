@@ -4,6 +4,7 @@ import {
   formatBrandName,
   getConfirmedBrandRecipes,
   getListedFlours,
+  getMakerLabel,
   getMakerName,
   getPossibleBrandRecipes,
   getRecipeBrands,
@@ -13,6 +14,7 @@ import {
   getSpecifiedSources,
   hasBakedReview,
   isGlutenFree,
+  isMemoRepeatedInReviews,
   mergeBrandRecipes,
   type BrandRecipe,
   type Recipe,
@@ -547,5 +549,39 @@ describe("getRecipeIngredientUsages", () => {
     expect(getRecipeIngredientUsages(makeRecipe([])).map((u) => u.usage)).toEqual(
       ["unknown", "unknown", "unknown"],
     );
+  });
+});
+
+describe("メーカー不明の扱い（issue #143）", () => {
+  const unknown = { maker: { id: "m", name: "不明" }, product_name: "My粉" };
+  const known = { maker: { id: "m2", name: "富澤商店" }, product_name: "パン用米粉" };
+
+  it("メーカー名が「不明」のときはメーカー名を空として扱う", () => {
+    expect(getMakerName(unknown)).toBe("");
+    expect(formatBrandName(unknown)).toBe("My粉");
+  });
+
+  it("画面の小見出しでは「メーカー不明」と書き、販売状況の「不明」と区別する", () => {
+    expect(getMakerLabel(unknown)).toBe("メーカー不明");
+    expect(getMakerLabel(known)).toBe("富澤商店");
+    expect(getMakerLabel({ maker: null })).toBe("メーカー不明");
+  });
+});
+
+describe("運営者コメントと感想の重複（issue #143）", () => {
+  it("コメントの文がすべて同じ感想に含まれていれば重複とみなす（空白・改行は無視）", () => {
+    expect(
+      isMemoRepeatedInReviews("おいしい！！私は毎週リピ。", [
+        "おいしい！！\nこのレシピに感謝。\n私は毎週リピ。",
+      ]),
+    ).toBe(true);
+    expect(
+      isMemoRepeatedInReviews("おいしい！ 私は毎週リピ。", ["おいしい！\n私は毎週リピ。"]),
+    ).toBe(true);
+  });
+
+  it("感想と別の内容なら重複ではない", () => {
+    expect(isMemoRepeatedInReviews("リピしました。", ["美味しく焼けた"])).toBe(false);
+    expect(isMemoRepeatedInReviews("リピしました。", [])).toBe(false);
   });
 });

@@ -27,16 +27,17 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
   return (
     // カード全体をクリック可能にしつつ銘柄リンクも置けるよう、タイトルのリンクを
     // 疑似要素でカードいっぱいに広げる。リンクの入れ子は作らない（issue #105）
-    <div className="relative flex h-full flex-col rounded-lg border border-amber-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+    <div className="relative flex h-full flex-col rounded-lg border border-stone-200 bg-white p-4 transition-colors hover:border-stone-300">
       {/* 画面を静かに保つため、タイトルを先頭にし、ラベルは色数を絞った Tag にまとめる */}
-      <h3 className="flex flex-wrap items-baseline gap-x-2 font-semibold leading-snug text-stone-900">
+      {/* 件数はタイトルの最後の行に続けて出す。flexで並べると件数だけが次の行に落ちる（issue #143） */}
+      <h3 className="font-semibold leading-snug text-stone-900">
         <Link
           href={`/recipes/${recipe.id}`}
           className="after:absolute after:inset-0 after:content-['']"
         >
           {recipe.title}
         </Link>
-        <span className="text-xs font-medium text-stone-500">
+        <span className="ml-2 whitespace-nowrap text-xs font-medium text-stone-500">
           💬 {reviewCount}
         </span>
       </h3>
@@ -68,7 +69,7 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
             <li key={brand.id}>
               <Link
                 href={`/brands/${brand.id}`}
-                className="inline-block text-xs text-amber-800 underline decoration-amber-300 underline-offset-2 hover:decoration-amber-700"
+                className="inline-block text-xs text-amber-800 underline decoration-stone-300 underline-offset-2 hover:decoration-amber-800"
               >
                 {brand.product_name}
               </Link>

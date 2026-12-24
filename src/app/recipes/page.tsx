@@ -50,12 +50,12 @@ export default async function RecipesPage() {
           })),
         )}
       />
-      <h1 className="text-2xl font-bold text-stone-900">
-        <GlossaryTerm id="komeko" />
-        パンレシピ一覧
-      </h1>
+      {/* 見出しの呼び方はヘッダー・フッター・パンくずと揃える。用語の説明は
+          見出しに入れると装飾の崩れに見えるため、説明文の側に置く（issue #143） */}
+      <h1 className="text-2xl font-bold text-stone-900">レシピから探す</h1>
       <p className="mt-2 text-sm text-stone-600">
-        レシピはすべて外部サイトへのリンクです。
+        <GlossaryTerm id="komeko" />
+        パンのレシピを、使われている米粉の銘柄つきで並べています。レシピはすべて外部サイトへのリンクです。
       </p>
       <div className="mt-6">
         {/* useSearchParamsを使う絞り込みUIはハイドレーション後に有効化される。
