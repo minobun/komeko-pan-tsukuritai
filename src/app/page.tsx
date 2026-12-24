@@ -59,18 +59,18 @@ export default async function Home() {
           <p>レシピはすべて外部サイトへのリンクで、レシピ本文は掲載していません。</p>
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
-          {/* メインの動線は「家にある米粉 → 作れるレシピ」。レシピ一覧は控えめな2番目にする */}
+          {/* 入口は「レシピから」「米粉の銘柄から」の2つだけにする */}
+          <Link
+            href="/recipes"
+            className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+          >
+            レシピから探す
+          </Link>
           <Link
             href="/brands"
             className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
           >
-            家にある米粉から探す
-          </Link>
-          <Link
-            href="/recipes"
-            className="rounded-full border border-amber-200 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-800"
-          >
-            レシピ一覧を見る
+            米粉の銘柄から探す
           </Link>
         </div>
       </section>

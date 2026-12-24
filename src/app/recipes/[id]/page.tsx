@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BakedBadge } from "@/components/baked-badge";
-import { IngredientUsageList } from "@/components/ingredient-usage-list";
 import { JsonLd } from "@/components/json-ld";
 import { RecipeReviewList } from "@/components/recipe-review-list";
 import { SpecifiedFlourBadge } from "@/components/specified-flour-badge";
@@ -89,38 +88,32 @@ export default async function RecipeDetailPage({ params }: Props) {
         <span>{recipe.title}</span>
       </nav>
 
-      <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        {recipe.bread_type && <Tag>{recipe.bread_type.name}</Tag>}
-        {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}
-      </div>
-      <h1 className="mt-2 text-2xl font-bold leading-snug text-stone-900">
+      {/* 1画面目は「何のレシピか・材料の特徴・レシピを見るボタン」だけに絞る */}
+      <h1 className="mt-4 text-2xl font-bold leading-snug text-stone-900">
         {recipe.title}
       </h1>
-      <p className="mt-2 text-sm text-stone-600">
-        掲載サイト：{recipe.site_name} ／ レシピ著作者：{recipe.author_name}さん
+      <p className="mt-1 text-sm text-stone-500">
+        {recipe.bread_type && <>{recipe.bread_type.name} ・ </>}
+        {recipe.site_name} ／ {recipe.author_name}さん
       </p>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}
+        {getRecipeIngredientUsages(recipe)
+          // 「グルテンなし」は「グルテンフリー」と重なるので出さない。未確認の項目も出さない
+          .filter(
+            (ingredient) =>
+              ingredient.usage === "used" ||
+              (ingredient.usage === "unused" && ingredient.key !== "uses_gluten"),
+          )
+          .map((ingredient) => (
+            <Tag key={ingredient.key}>
+              {ingredient.label}
+              {ingredient.usage === "used" ? "を使う" : "なし"}
+            </Tag>
+          ))}
+      </div>
 
-      {recipe.memo && (
-        <section className="mt-4 rounded-lg bg-white p-4 shadow-sm">
-          {/* 誰の発言か分かるよう「運営者のコメント」であることを明示する（issue #66） */}
-          <h2 className="text-sm font-bold text-stone-900">運営者のコメント</h2>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-stone-700">
-            {recipe.memo}
-          </p>
-        </section>
-      )}
-
-      <section className="mt-6">
-        <h2 className="text-sm font-bold text-stone-900">
-          サイリウム・グルテン・油の使用
-        </h2>
-        <IngredientUsageList usages={getRecipeIngredientUsages(recipe)} />
-        <p className="mt-2 text-xs text-stone-500">
-          「未確認」はレシピの材料欄を未調査の項目です。
-        </p>
-      </section>
-
-      <div className="mt-6">
+      <div className="mt-5">
         <a
           href={recipe.url}
           target="_blank"
@@ -129,10 +122,15 @@ export default async function RecipeDetailPage({ params }: Props) {
         >
           {recipe.site_name}でレシピを見る ↗
         </a>
-        <p className="mt-2 text-xs text-stone-500">
-          レシピ本文（材料・手順）は外部サイトに掲載されています。
-        </p>
       </div>
+
+      {recipe.memo && (
+        // 誰の発言か分かるよう「運営者のコメント」であることを明示する（issue #66）
+        <p className="mt-5 border-l-2 border-stone-200 pl-3 text-sm leading-relaxed text-stone-700">
+          <span className="text-stone-500">運営者のコメント：</span>
+          {recipe.memo}
+        </p>
+      )}
 
       {/* レシピに記載のある米粉と、作った感想は性質が異なる情報なので
           別セクションに分けて表示する（issue #66） */}
@@ -140,21 +138,18 @@ export default async function RecipeDetailPage({ params }: Props) {
         <h2 className="text-lg font-bold text-stone-900">
           レシピに記載のある米粉
         </h2>
-        <p className="mt-1 text-xs text-stone-500">
-          レシピ本文に銘柄の指定があるもの、または写真・動画から銘柄を目視で確認できたものです。
-        </p>
         {listedFlours.length === 0 ? (
           <p className="mt-3 text-sm text-stone-500">
             レシピに記載のある銘柄は確認できていません（調査中の場合があります）。
           </p>
         ) : (
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-3 space-y-3">
             {listedFlours.map((flour, index) => {
               const tags = flour.tags.flatMap((t) => (t.tag ? [t.tag] : []));
               return (
                 <li
                   key={flour.brand?.id ?? index}
-                  className="rounded-lg border border-amber-100 bg-white p-4 shadow-sm"
+                  className="border-b border-stone-100 pb-3 last:border-0"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     {flour.brand ? (
@@ -176,7 +171,7 @@ export default async function RecipeDetailPage({ params }: Props) {
                     )}
                   </div>
                   {flour.result_memo && (
-                    <p className="mt-2 rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                    <p className="mt-1 text-sm text-stone-600">
                       実食メモ：{flour.result_memo}
                     </p>
                   )}
@@ -210,9 +205,6 @@ export default async function RecipeDetailPage({ params }: Props) {
         <h2 className="text-lg font-bold text-stone-900">
           このレシピで作った感想
         </h2>
-        <p className="mt-1 text-xs text-stone-500">
-          レシピに記載のない米粉で作った感想も含みます。
-        </p>
         <RecipeReviewList entries={reviewEntries} />
       </section>
     </article>
