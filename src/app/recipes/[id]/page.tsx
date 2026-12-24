@@ -168,8 +168,11 @@ export default async function RecipeDetailPage({ params }: Props) {
                     )}
                     <SpecifiedFlourBadge source={flour.source} />
                     {flour.reviews.length > 0 && <BakedBadge />}
-                    {flour.brand?.is_discontinued && (
+                    {flour.brand?.is_discontinued === true && (
                       <Tag tone="notice">廃番</Tag>
+                    )}
+                    {flour.brand?.is_discontinued === null && (
+                      <Tag tone="quiet">販売状況不明</Tag>
                     )}
                   </div>
                   {flour.result_memo && (

@@ -13,7 +13,10 @@ export function BrandChips({ brand }: { brand: FlourBrand }) {
         {brand.is_bread_use && <Tag>製パン用</Tag>}
       </TagGroup>
       <TagGroup label="販売">
-        {brand.is_discontinued && <Tag tone="notice">廃番</Tag>}
+        {brand.is_discontinued === true && <Tag tone="notice">廃番</Tag>}
+        {brand.is_discontinued === null && (
+          <Tag tone="quiet">販売状況不明</Tag>
+        )}
       </TagGroup>
     </div>
   );
