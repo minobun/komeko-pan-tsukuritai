@@ -12,6 +12,11 @@ on:
       - "data/**"
       - "supabase/migrations/**"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "確認だけ（DBに当てるマイグレーションを表示するだけで、何も変えない）"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,10 +41,13 @@ jobs:
       - name: Apply migrations
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-        run: npx --yes supabase@3.3.0 db push --db-url "$SUPABASE_DB_URL" --yes
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: npx --yes supabase@3.3.0 db push --db-url "$SUPABASE_DB_URL" --yes $DRY_RUN
 
   sync:
     needs: migrate
+    # 確認だけのときはデータに触らない
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
