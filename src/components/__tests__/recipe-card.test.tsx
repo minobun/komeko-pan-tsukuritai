@@ -182,3 +182,24 @@ describe("RecipeCard のリンク（issue #105）", () => {
     }
   });
 });
+
+describe("RecipeCard のラベルの並び", () => {
+  it("材料の特徴と確認状況を別の行に分ける", () => {
+    render(
+      <RecipeCard
+        recipe={makeRecipe({
+          uses_oil: false,
+          specified_flours: [{ source: "text", brand: makeBrand() }],
+        })}
+      />,
+    );
+    expect(
+      within(screen.getByRole("group", { name: "材料" })).getByText("油なし"),
+    ).toBeDefined();
+    expect(
+      within(screen.getByRole("group", { name: "確認" })).getByText(
+        "レシピに銘柄記載",
+      ),
+    ).toBeDefined();
+  });
+});

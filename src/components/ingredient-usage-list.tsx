@@ -5,9 +5,9 @@ const USAGE_STYLE: Record<
   RecipeIngredientUsage["usage"],
   { text: string; className: string }
 > = {
-  used: { text: "使う", className: "bg-amber-100 text-amber-900" },
-  unused: { text: "使わない", className: "bg-emerald-100 text-emerald-800" },
-  unknown: { text: "未確認", className: "bg-stone-100 text-stone-500" },
+  used: { text: "使う", className: "bg-stone-200 text-stone-800" },
+  unused: { text: "使わない", className: "bg-stone-100 text-stone-700" },
+  unknown: { text: "未確認", className: "border border-stone-200 bg-white text-stone-400" },
 };
 
 /** レシピ側の材料使用有無（サイリウム・グルテン・油）の一覧表示（spec §4.1） */

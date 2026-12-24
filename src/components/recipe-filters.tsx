@@ -79,7 +79,8 @@ export function RecipeFilters({ recipes, breadTypes, brands }: Props) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-amber-100 bg-white p-3">
+      {/* 画面を静かに保つため、常に見せるのは銘柄の絞り込みだけにし、残りは折りたたむ */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <label className="flex items-center gap-2 text-sm text-stone-600">
           銘柄
           <select
@@ -95,57 +96,6 @@ export function RecipeFilters({ recipes, breadTypes, brands }: Props) {
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-2 text-sm text-stone-600">
-          パン種別
-          <select
-            className={selectClass}
-            value={breadType}
-            onChange={(e) => updateParam("type", e.target.value)}
-          >
-            <option value="">すべて</option>
-            {breadTypes.map((type) => (
-              <option key={type.id} value={type.name}>
-                {type.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-2 text-sm text-stone-600">
-          <input
-            type="checkbox"
-            className="size-4 accent-amber-700"
-            checked={specifiedOnly}
-            onChange={(e) => updateParam("sp", e.target.checked ? "1" : "")}
-          />
-          銘柄特定済み
-        </label>
-        <label className="flex items-center gap-2 text-sm text-stone-600">
-          <input
-            type="checkbox"
-            className="size-4 accent-amber-700"
-            checked={glutenFreeOnly}
-            onChange={(e) => updateParam("gf", e.target.checked ? "1" : "")}
-          />
-          グルテンフリーのみ
-        </label>
-        <label className="flex items-center gap-2 text-sm text-stone-600">
-          <input
-            type="checkbox"
-            className="size-4 accent-amber-700"
-            checked={psylliumFreeOnly}
-            onChange={(e) => updateParam("pf", e.target.checked ? "1" : "")}
-          />
-          サイリウムなし
-        </label>
-        <label className="flex items-center gap-2 text-sm text-stone-600">
-          <input
-            type="checkbox"
-            className="size-4 accent-amber-700"
-            checked={oilFreeOnly}
-            onChange={(e) => updateParam("of", e.target.checked ? "1" : "")}
-          />
-          油なし
-        </label>
         {hasFilter && (
           <button
             type="button"
@@ -156,6 +106,62 @@ export function RecipeFilters({ recipes, breadTypes, brands }: Props) {
           </button>
         )}
       </div>
+      <details className="mt-2 text-sm text-stone-600" open={Boolean(breadType || specifiedOnly || glutenFreeOnly || psylliumFreeOnly || oilFreeOnly)}>
+        <summary className="cursor-pointer select-none text-stone-500">条件を追加する</summary>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <label className="flex items-center gap-2 text-sm text-stone-600">
+            パン種別
+            <select
+              className={selectClass}
+              value={breadType}
+              onChange={(e) => updateParam("type", e.target.value)}
+            >
+              <option value="">すべて</option>
+              {breadTypes.map((type) => (
+                <option key={type.id} value={type.name}>
+                  {type.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm text-stone-600">
+            <input
+              type="checkbox"
+              className="size-4 accent-amber-700"
+              checked={specifiedOnly}
+              onChange={(e) => updateParam("sp", e.target.checked ? "1" : "")}
+            />
+            銘柄特定済み
+          </label>
+          <label className="flex items-center gap-2 text-sm text-stone-600">
+            <input
+              type="checkbox"
+              className="size-4 accent-amber-700"
+              checked={glutenFreeOnly}
+              onChange={(e) => updateParam("gf", e.target.checked ? "1" : "")}
+            />
+            グルテンフリーのみ
+          </label>
+          <label className="flex items-center gap-2 text-sm text-stone-600">
+            <input
+              type="checkbox"
+              className="size-4 accent-amber-700"
+              checked={psylliumFreeOnly}
+              onChange={(e) => updateParam("pf", e.target.checked ? "1" : "")}
+            />
+            サイリウムなし
+          </label>
+          <label className="flex items-center gap-2 text-sm text-stone-600">
+            <input
+              type="checkbox"
+              className="size-4 accent-amber-700"
+              checked={oilFreeOnly}
+              onChange={(e) => updateParam("of", e.target.checked ? "1" : "")}
+            />
+            油なし
+          </label>
+        </div>
+      </details>
       <p className="mt-3 text-sm text-stone-500">{filtered.length}件のレシピ</p>
       <div className="mt-3">
         <RecipeGrid recipes={filtered} />

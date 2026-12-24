@@ -10,6 +10,7 @@ import {
 } from "@/lib/types";
 import { BakedBadge } from "./baked-badge";
 import { SpecifiedFlourBadge } from "./specified-flour-badge";
+import { Tag, TagGroup } from "./tag";
 
 export function RecipeCard({ recipe }: { recipe: Recipe }) {
   // レシピ本文に記載のある米粉だけを出す。運営者が独自に紐付けた「作れるかも」の
@@ -27,32 +28,8 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
     // カード全体をクリック可能にしつつ銘柄リンクも置けるよう、タイトルのリンクを
     // 疑似要素でカードいっぱいに広げる。リンクの入れ子は作らない（issue #105）
     <div className="relative flex h-full flex-col rounded-lg border border-amber-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex flex-wrap items-center gap-1.5">
-        {recipe.bread_type && (
-          <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
-            {recipe.bread_type.name}
-          </span>
-        )}
-        {isGlutenFree(recipe) && (
-          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
-            グルテンフリー
-          </span>
-        )}
-        {freeIngredients.map((ingredient) => (
-          <span
-            key={ingredient.key}
-            className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800"
-          >
-            {ingredient.label}なし
-          </span>
-        ))}
-        {/* レシピ本文に銘柄の記載があるかは検証レベルの明示なので一覧にも出す（spec §2） */}
-        {getSpecifiedSources(recipe).map((source) => (
-          <SpecifiedFlourBadge key={source} source={source} />
-        ))}
-        {hasBakedReview(recipe) && <BakedBadge />}
-      </div>
-      <h3 className="mt-2 flex flex-wrap items-baseline gap-x-2 font-semibold leading-snug text-stone-900">
+      {/* 画面を静かに保つため、タイトルを先頭にし、ラベルは色数を絞った Tag にまとめる */}
+      <h3 className="flex flex-wrap items-baseline gap-x-2 font-semibold leading-snug text-stone-900">
         <Link
           href={`/recipes/${recipe.id}`}
           className="after:absolute after:inset-0 after:content-['']"
@@ -64,17 +41,34 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
         </span>
       </h3>
       <p className="mt-1 text-xs text-stone-500">
+        {recipe.bread_type && <>{recipe.bread_type.name} ・ </>}
         {recipe.site_name} ／ {recipe.author_name}さん
       </p>
+      {/* ラベルは種類ごとに行を分ける：材料の特徴と、銘柄・試作の確認状況 */}
+      <div className="mt-3 space-y-1.5">
+        <TagGroup label="材料">
+          {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}
+          {freeIngredients.map((ingredient) => (
+            <Tag key={ingredient.key}>{ingredient.label}なし</Tag>
+          ))}
+        </TagGroup>
+        {/* レシピ本文に銘柄の記載があるかは検証レベルの明示なので一覧にも出す（spec §2） */}
+        <TagGroup label="確認">
+          {getSpecifiedSources(recipe).map((source) => (
+            <SpecifiedFlourBadge key={source} source={source} />
+          ))}
+          {hasBakedReview(recipe) && <BakedBadge />}
+        </TagGroup>
+      </div>
       {brands.length > 0 && (
         // カード全体を覆うタイトルリンクより手前に出さないとタップできない。
         // タップ領域が近接するため、余白を広めに取って誤タップを防ぐ
-        <ul className="relative z-10 mt-3 flex flex-wrap gap-2">
+        <ul className="relative z-10 mt-2 flex flex-wrap gap-x-3 gap-y-2">
           {brands.map((brand) => (
             <li key={brand.id}>
               <Link
                 href={`/brands/${brand.id}`}
-                className="inline-block rounded bg-amber-50 px-2 py-1 text-xs text-amber-900 hover:bg-amber-100 hover:underline"
+                className="inline-block text-xs text-amber-800 underline decoration-amber-300 underline-offset-2 hover:decoration-amber-700"
               >
                 {brand.product_name}
               </Link>

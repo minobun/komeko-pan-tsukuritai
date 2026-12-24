@@ -55,7 +55,7 @@ export default async function RecipesPage() {
         パンレシピ一覧
       </h1>
       <p className="mt-2 text-sm text-stone-600">
-        レシピはすべて外部サイトへのリンクです。銘柄の紐付けは運営者の独自調査（レシピ内の目視確認）によるものです。
+        レシピはすべて外部サイトへのリンクです。
       </p>
       <div className="mt-6">
         {/* useSearchParamsを使う絞り込みUIはハイドレーション後に有効化される。

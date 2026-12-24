@@ -2,8 +2,8 @@ import Link from "next/link";
 import { SITE_NAME } from "@/lib/site";
 
 const NAV_ITEMS = [
-  { href: "/recipes", label: "レシピ" },
-  { href: "/brands", label: "米粉銘柄" },
+  { href: "/recipes", label: "レシピから探す" },
+  { href: "/brands", label: "米粉の銘柄から探す" },
   { href: "/about", label: "About" },
 ] as const;
 

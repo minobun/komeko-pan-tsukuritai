@@ -55,26 +55,22 @@ export default async function Home() {
             <GlossaryTerm id="water_absorption" />
             などの性質が異なり、同じレシピでも米粉パンの仕上がりが変わります。
           </p>
-          <p>
-            当サイトは、レシピと「実際に使われている米粉銘柄」の紐付けを運営者の独自調査（レシピ内の目視確認）でまとめたリンク集です。
-          </p>
+          <p>家にある米粉を選ぶと、その米粉で作れるレシピが見つかります。</p>
           <p>レシピはすべて外部サイトへのリンクで、レシピ本文は掲載していません。</p>
-          <p>
-            レシピで指定された銘柄が手に入らないときは、家にある米粉から作れるレシピを逆引きできます。
-          </p>
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
+          {/* 入口は「レシピから」「米粉の銘柄から」の2つだけにする */}
           <Link
             href="/recipes"
             className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
           >
-            レシピを探す
+            レシピから探す
           </Link>
           <Link
             href="/brands"
-            className="rounded-full border border-amber-200 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-800"
+            className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
           >
-            米粉銘柄から探す
+            米粉の銘柄から探す
           </Link>
         </div>
       </section>

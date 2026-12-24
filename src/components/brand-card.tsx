@@ -1,39 +1,23 @@
 import Link from "next/link";
 import { getMakerName, type FlourBrand } from "@/lib/types";
 import { BrandImage } from "./brand-image";
+import { Tag, TagGroup } from "./tag";
 
 export function BrandChips({ brand }: { brand: FlourBrand }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {brand.has_gluten ? (
-        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
-          グルテン入り
-        </span>
-      ) : (
-        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
-          グルテンフリー
-        </span>
-      )}
-      {brand.has_psyllium && (
-        <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">
-          サイリウム配合
-        </span>
-      )}
-      {brand.is_bread_use && (
-        <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
-          製パン用
-        </span>
-      )}
-      {brand.is_discontinued === true && (
-        <span className="rounded-full border border-red-200 bg-white px-2 py-0.5 text-xs font-medium text-red-600">
-          廃番
-        </span>
-      )}
-      {brand.is_discontinued === null && (
-        <span className="rounded-full border border-stone-200 bg-white px-2 py-0.5 text-xs font-medium text-stone-500">
-          販売状況不明
-        </span>
-      )}
+    // 成分・用途と、販売状況とで行を分ける
+    <div className="space-y-1.5">
+      <TagGroup label="成分">
+        <Tag>{brand.has_gluten ? "グルテン入り" : "グルテンフリー"}</Tag>
+        {brand.has_psyllium && <Tag>サイリウム配合</Tag>}
+        {brand.is_bread_use && <Tag>製パン用</Tag>}
+      </TagGroup>
+      <TagGroup label="販売">
+        {brand.is_discontinued === true && <Tag tone="notice">廃番</Tag>}
+        {brand.is_discontinued === null && (
+          <Tag tone="quiet">販売状況不明</Tag>
+        )}
+      </TagGroup>
     </div>
   );
 }
