@@ -564,7 +564,7 @@ describe("メーカー不明の扱い（issue #143）", () => {
   it("画面の小見出しでは「メーカー不明」と書き、販売状況の「不明」と区別する", () => {
     expect(getMakerLabel(unknown)).toBe("メーカー不明");
     expect(getMakerLabel(known)).toBe("富澤商店");
-    expect(getMakerLabel({ maker: null, product_name: "x" })).toBe("メーカー不明");
+    expect(getMakerLabel({ maker: null })).toBe("メーカー不明");
   });
 });
 
