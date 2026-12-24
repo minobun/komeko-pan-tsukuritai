@@ -29,7 +29,8 @@ export type FlourBrand = {
   image_url: string | null;
   purchase_url_amazon: string | null;
   purchase_url_rakuten: string | null;
-  is_discontinued: boolean;
+  /** true = 廃番, false = 販売中, null = 販売状況不明 */
+  is_discontinued: boolean | null;
   note: string | null;
   created_at: string;
 };
