@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { BrandRecipe } from "@/lib/types";
 import { BakedBadge } from "./baked-badge";
 import { SpecifiedFlourBadge } from "./specified-flour-badge";
+import { Tag } from "./tag";
 
 /**
  * 銘柄詳細の逆引きレシピ1件。レシピ本文に記載がない（＝紐付けだけの）行は
@@ -17,14 +18,10 @@ export function BrandRecipeCard({ row }: { row: BrandRecipe }) {
     >
       <div className="flex flex-wrap items-center gap-1.5">
         {recipe.bread_type && (
-          <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
-            {recipe.bread_type.name}
-          </span>
+          <Tag>{recipe.bread_type.name}</Tag>
         )}
         {specified_source === null ? (
-          <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
-            作れるかも？
-          </span>
+          <Tag tone="quiet">作れるかも？</Tag>
         ) : (
           <SpecifiedFlourBadge source={specified_source} />
         )}

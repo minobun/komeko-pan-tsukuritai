@@ -6,6 +6,7 @@ import { IngredientUsageList } from "@/components/ingredient-usage-list";
 import { JsonLd } from "@/components/json-ld";
 import { RecipeReviewList } from "@/components/recipe-review-list";
 import { SpecifiedFlourBadge } from "@/components/specified-flour-badge";
+import { Tag } from "@/components/tag";
 import { getRecipeById, getRecipes } from "@/lib/data";
 import { buildPageMetadata } from "@/lib/metadata";
 import {
@@ -89,16 +90,8 @@ export default async function RecipeDetailPage({ params }: Props) {
       </nav>
 
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        {recipe.bread_type && (
-          <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
-            {recipe.bread_type.name}
-          </span>
-        )}
-        {isGlutenFree(recipe) && (
-          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
-            グルテンフリー
-          </span>
-        )}
+        {recipe.bread_type && <Tag>{recipe.bread_type.name}</Tag>}
+        {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}
       </div>
       <h1 className="mt-2 text-2xl font-bold leading-snug text-stone-900">
         {recipe.title}
@@ -179,9 +172,7 @@ export default async function RecipeDetailPage({ params }: Props) {
                     <SpecifiedFlourBadge source={flour.source} />
                     {flour.reviews.length > 0 && <BakedBadge />}
                     {flour.brand?.is_discontinued && (
-                      <span className="rounded-full border border-red-200 bg-white px-2 py-0.5 text-xs font-medium text-red-600">
-                        廃番
-                      </span>
+                      <Tag tone="notice">廃番</Tag>
                     )}
                   </div>
                   {flour.result_memo && (
