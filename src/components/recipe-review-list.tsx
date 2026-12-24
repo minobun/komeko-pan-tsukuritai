@@ -4,12 +4,26 @@
 // レシピに記載のある米粉とは別に、実際に作った感想を銘柄フィルターつきで表示する。
 // 絞り込みの判定ロジックは src/lib/filters.ts 側に置く。
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { filterReviewEntriesByBrand } from "@/lib/filters";
 import { formatBrandName, type ReviewEntry } from "@/lib/types";
 import { Tag } from "./tag";
 
-export function RecipeReviewList({ entries }: { entries: ReviewEntry[] }) {
+/** 感想で使った米粉と、レシピに記載のある米粉との関係 */
+function relationToRecipe(brandId: string, listedBrandIds: string[]): string {
+  if (listedBrandIds.length === 0) return "レシピに米粉の記載なし";
+  return listedBrandIds.includes(brandId) ? "レシピと同じ米粉" : "レシピとは別の米粉";
+}
+
+export function RecipeReviewList({
+  entries,
+  listedBrandIds,
+}: {
+  entries: ReviewEntry[];
+  /** レシピに記載のある米粉の銘柄ID。感想の米粉がレシピと同じかを示すのに使う */
+  listedBrandIds: string[];
+}) {
   const [brandId, setBrandId] = useState("");
 
   // フィルター候補は感想で実際に使われた銘柄だけ（重複除去）
@@ -63,16 +77,26 @@ export function RecipeReviewList({ entries }: { entries: ReviewEntry[] }) {
               key={entry.review.id}
               className="rounded-lg border border-stone-200 bg-white p-4"
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
-                {entry.brand && (
-                  <Tag tone="quiet">{formatBrandName(entry.brand)}</Tag>
-                )}
-                <span>
-                  {entry.review.author_type === "operator"
-                    ? "運営者"
-                    : `${entry.review.author_name}さん`}
-                </span>
-              </div>
+              {/* スマホでも「誰が・どの米粉で」を言葉で読めるよう、タグではなく文で出す（issue #148） */}
+              <p className="text-sm font-semibold text-stone-900">
+                {entry.review.author_type === "operator"
+                  ? "運営者の感想"
+                  : `${entry.review.author_name}さんの感想`}
+              </p>
+              {entry.brand && (
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-600">
+                  <span>
+                    <span className="text-stone-500">使った米粉：</span>
+                    <Link
+                      href={`/brands/${entry.brand.id}`}
+                      className="text-amber-800 underline decoration-stone-300 underline-offset-2 hover:decoration-amber-800"
+                    >
+                      {formatBrandName(entry.brand)}
+                    </Link>
+                  </span>
+                  <Tag tone="quiet">{relationToRecipe(entry.brand.id, listedBrandIds)}</Tag>
+                </div>
+              )}
               <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-stone-700">
                 {entry.review.body}
               </p>
