@@ -21,6 +21,7 @@ import {
   type RecipeFlour,
   type Review,
   type SpecifiedFlour,
+  pickBakedRecipesFirst,
 } from "@/lib/types";
 import { describe, expect, it } from "vitest";
 import { getGlossaryTerm } from "@/lib/glossary";
@@ -583,5 +584,25 @@ describe("運営者コメントと感想の重複（issue #143）", () => {
   it("感想と別の内容なら重複ではない", () => {
     expect(isMemoRepeatedInReviews("リピしました。", ["美味しく焼けた"])).toBe(false);
     expect(isMemoRepeatedInReviews("リピしました。", [])).toBe(false);
+  });
+});
+
+describe("pickBakedRecipesFirst", () => {
+  const review = { id: "r", body: "b", author_type: "operator" };
+  const baked = (id: string) => ({ id, flours: [{ reviews: [review] }] });
+  const plain = (id: string) => ({ id, flours: [] });
+
+  it("試作済みのレシピだけを、渡された順に上限まで返す", () => {
+    const recipes = [plain("new1"), baked("a"), plain("new2"), baked("b"), baked("c"), baked("d")];
+    expect(
+      pickBakedRecipesFirst(recipes as never[], 3).map((r: { id: string }) => r.id),
+    ).toEqual(["a", "b", "c"]);
+  });
+
+  it("試作済みが1件もなければ、新しい順のまま返す", () => {
+    const recipes = [plain("x"), plain("y")];
+    expect(
+      pickBakedRecipesFirst(recipes as never[], 3).map((r: { id: string }) => r.id),
+    ).toEqual(["x", "y"]);
   });
 });

@@ -12,5 +12,26 @@
     "name": "不明",
     "official_url": null,
     "updated_at": "2026-07-18T14:29:16.98965+00:00"
+  },
+  {
+    "created_at": "2026-12-24T17:06:19+00:00",
+    "id": "e0b58685-a8f4-450a-b88f-c6a74d5d3cb5",
+    "name": "熊本製粉",
+    "official_url": "https://www.bears-k.co.jp/",
+    "updated_at": "2026-12-24T17:06:19+00:00"
+  },
+  {
+    "created_at": "2026-12-24T17:06:19+00:00",
+    "id": "395dd531-3c83-4d15-b7d3-f1292ac08cd7",
+    "name": "共立食品",
+    "official_url": "https://www.kyoritsu-foods.co.jp/",
+    "updated_at": "2026-12-24T17:06:19+00:00"
+  },
+  {
+    "created_at": "2026-12-24T17:06:19+00:00",
+    "id": "7d58c514-4eca-456a-bc15-725a75676991",
+    "name": "波里",
+    "official_url": "https://www.namisato.co.jp/",
+    "updated_at": "2026-12-24T17:06:19+00:00"
   }
 ]
