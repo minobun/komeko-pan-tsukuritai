@@ -211,7 +211,10 @@ export default async function RecipeDetailPage({ params }: Props) {
         <h2 className="text-lg font-bold text-stone-900">
           このレシピで作った感想
         </h2>
-        <RecipeReviewList entries={reviewEntries} />
+        <RecipeReviewList
+          entries={reviewEntries}
+          listedBrandIds={listedFlours.flatMap((f) => (f.brand ? [f.brand.id] : []))}
+        />
       </section>
     </article>
   );
