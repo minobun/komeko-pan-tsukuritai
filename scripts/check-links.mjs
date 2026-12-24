@@ -91,8 +91,8 @@ async function revalidateSite() {
 
   try {
     const res = await fetch(
-      `${siteUrl.replace(/\/+$/, "")}/api/revalidate?secret=${encodeURIComponent(secret)}`,
-      { method: "POST" },
+      `${siteUrl.replace(/\/+$/, "")}/api/revalidate`,
+      { method: "POST", headers: { Authorization: `Bearer ${secret}` } },
     );
     console.log(
       res.ok
