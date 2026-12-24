@@ -102,6 +102,11 @@ export type Recipe = {
   site_name: string;
   author_name: string;
   memo: string | null;
+  /**
+   * 運営者のおすすめの一言。値があるレシピをトップの「運営者のおすすめ」に出す。
+   * 一覧・詳細の取得では読まないため省略可能にしている
+   */
+  recommend_note?: string | null;
   /** サイリウム使用有無。null は未確認 */
   uses_psyllium: boolean | null;
   /** グルテン使用有無。null は未確認 */
@@ -115,6 +120,9 @@ export type Recipe = {
   /** レシピ本文に記載されている米粉（4.5） */
   specified_flours: SpecifiedFlour[];
 };
+
+/** トップの「運営者のおすすめ」に出すレシピ */
+export type RecommendedRecipe = Recipe & { recommend_note: string };
 
 /** 逆引きで返すレシピの最小情報 */
 export type BrandRecipeSummary = {
@@ -240,6 +248,37 @@ export function getRecipeIngredientUsages(
       usage: value === null ? "unknown" : value ? "used" : "unused",
     };
   });
+}
+
+export type IngredientLabel = {
+  key: RecipeIngredientKey;
+  /** 画面に出す文言（例: 「サイリウムなし」「油不明」） */
+  text: string;
+  /** 未確認（DBの null）なら true。控えめな見た目で出す */
+  unknown: boolean;
+};
+
+/**
+ * 材料のラベル。サイリウム・油は「なし」「不明」（詳細では「使う」も）を出す。
+ * グルテンは銘柄側の成分で判定する「グルテンフリー」と紛らわしいので、
+ * 詳細で「使う」ときだけ出す（issue #104）
+ */
+export function getIngredientLabels(
+  recipe: Pick<Recipe, RecipeIngredientKey>,
+  mode: "card" | "detail",
+): IngredientLabel[] {
+  return getRecipeIngredientUsages(recipe).flatMap(
+    ({ key, label, usage }): IngredientLabel[] => {
+    if (key === "uses_gluten") {
+      return mode === "detail" && usage === "used"
+        ? [{ key, text: `${label}を使う`, unknown: false }]
+        : [];
+    }
+    if (usage === "unknown") return [{ key, text: `${label}不明`, unknown: true }];
+    if (usage === "unused") return [{ key, text: `${label}なし`, unknown: false }];
+    return mode === "detail" ? [{ key, text: `${label}を使う`, unknown: false }] : [];
+    },
+  );
 }
 
 /**

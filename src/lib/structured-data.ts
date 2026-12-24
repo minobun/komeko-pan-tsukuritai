@@ -1,11 +1,13 @@
 // WBS 6.2: schema.org 構造化データの組み立て（docs/mvp/spec.md §9）
 //
 // レシピ本文は自前で保有していないため Recipe 型は名乗らない。
-// 銘柄は Product、一覧は ItemList、パンくずは BreadcrumbList のみを出す。
+// 一覧は ItemList、パンくずは BreadcrumbList のみを出す。
+// 銘柄は価格もレビュー評価も持たず、Product として出すと Google に「必須項目が足りない」と
+// 判定されるため、Product は名乗らない。
 
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
-import { formatBrandName, getListedFlours, getMakerName } from "./types";
-import type { BrandRecipe, FlourBrand, Recipe } from "./types";
+import { formatBrandName, getListedFlours } from "./types";
+import type { Recipe } from "./types";
 
 /** トップページに出すサイト全体の定義 */
 export function buildWebSiteSchema() {
@@ -53,40 +55,6 @@ export function buildItemListSchema(
       position: index + 1,
       name: item.name,
       url: absoluteUrl(item.path),
-    })),
-  };
-}
-
-/** 銘柄詳細のProduct。価格は保持していないためoffersは出さない */
-export function buildBrandProductSchema(
-  brand: FlourBrand,
-  brandRecipes: BrandRecipe[],
-) {
-  const name = formatBrandName(brand);
-  const makerName = getMakerName(brand);
-  const properties = [
-    { name: "製パン用グルテン", value: brand.has_gluten ? "あり" : "なし" },
-    { name: "サイリウム", value: brand.has_psyllium ? "あり" : "なし" },
-    brand.origin && { name: "原材料米の産地", value: brand.origin },
-  ].filter((p): p is { name: string; value: string } => Boolean(p));
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name,
-    url: absoluteUrl(`/brands/${brand.id}`),
-    // メーカー未取得のときは空のBrandを出さない
-    ...(makerName ? { brand: { "@type": "Brand", name: makerName } } : {}),
-    category: "米粉",
-    description:
-      brand.note ??
-      `${name}の成分情報と、この米粉で作れる米粉パンレシピ${brandRecipes.length}件の逆引き一覧。`,
-    ...(brand.image_url ? { image: brand.image_url } : {}),
-    ...(brand.jan_code ? { gtin13: brand.jan_code } : {}),
-    additionalProperty: properties.map((p) => ({
-      "@type": "PropertyValue",
-      name: p.name,
-      value: p.value,
     })),
   };
 }

@@ -3,6 +3,7 @@ import {
   countReviews,
   formatBrandName,
   getConfirmedBrandRecipes,
+  getIngredientLabels,
   getListedFlours,
   getMakerLabel,
   getMakerName,
@@ -584,6 +585,35 @@ describe("運営者コメントと感想の重複（issue #143）", () => {
   it("感想と別の内容なら重複ではない", () => {
     expect(isMemoRepeatedInReviews("リピしました。", ["美味しく焼けた"])).toBe(false);
     expect(isMemoRepeatedInReviews("リピしました。", [])).toBe(false);
+  });
+});
+
+describe("getIngredientLabels（材料のラベル・不明を含む）", () => {
+  const recipe = (v: Partial<Pick<Recipe, "uses_psyllium" | "uses_oil" | "uses_gluten">>) =>
+    ({ uses_psyllium: null, uses_oil: null, uses_gluten: null, ...v }) as Recipe;
+
+  it("カードでは「なし」と「不明」を出し、「使う」は出さない", () => {
+    expect(
+      getIngredientLabels(recipe({ uses_psyllium: null, uses_oil: false }), "card"),
+    ).toEqual([
+      { key: "uses_psyllium", text: "サイリウム不明", unknown: true },
+      { key: "uses_oil", text: "油なし", unknown: false },
+    ]);
+    expect(getIngredientLabels(recipe({ uses_oil: true, uses_psyllium: false }), "card")).toEqual([
+      { key: "uses_psyllium", text: "サイリウムなし", unknown: false },
+    ]);
+  });
+
+  it("詳細では「使う」も出す。グルテンは銘柄側で判定するので、なし・不明は出さない", () => {
+    expect(
+      getIngredientLabels(
+        recipe({ uses_psyllium: true, uses_oil: null, uses_gluten: false }),
+        "detail",
+      ),
+    ).toEqual([
+      { key: "uses_psyllium", text: "サイリウムを使う", unknown: false },
+      { key: "uses_oil", text: "油不明", unknown: true },
+    ]);
   });
 });
 

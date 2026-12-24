@@ -3,7 +3,12 @@ import { BrandListItem } from "@/components/brand-list-item";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { JsonLd } from "@/components/json-ld";
 import { RecipeCard } from "@/components/recipe-card";
-import { getFeaturedBrands, getLatestRecipes } from "@/lib/data";
+import { RecommendedRecipeCard } from "@/components/recommended-recipe";
+import {
+  getFeaturedBrands,
+  getLatestRecipes,
+  getRecommendedRecipes,
+} from "@/lib/data";
 import { buildWebSiteSchema } from "@/lib/structured-data";
 import { pickBakedRecipesFirst } from "@/lib/types";
 
@@ -33,10 +38,11 @@ function SectionHeading({
 }
 
 export default async function Home() {
-  const [latestRecipes, featuredBrands] = await Promise.all([
+  const [latestRecipes, featuredBrands, recommended] = await Promise.all([
     // 試作済みを優先して選ぶため、多めに取ってから絞る
     getLatestRecipes(30),
     getFeaturedBrands(4),
+    getRecommendedRecipes(1),
   ]);
 
   const topRecipes = pickBakedRecipesFirst(latestRecipes, 3);
@@ -71,6 +77,8 @@ export default async function Home() {
           </Link>
         </div>
       </section>
+
+      {recommended[0] && <RecommendedRecipeCard recipe={recommended[0]} />}
 
       <section>
         <SectionHeading

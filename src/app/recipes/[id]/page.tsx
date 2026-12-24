@@ -15,7 +15,7 @@ import {
 import {
   formatBrandName,
   getListedFlours,
-  getRecipeIngredientUsages,
+  getIngredientLabels,
   getReviewEntries,
   hasBakedReview,
   isGlutenFree,
@@ -108,19 +108,11 @@ export default async function RecipeDetailPage({ params }: Props) {
       <div className="mt-3">
         <TagGroup label="材料">
         {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}
-        {getRecipeIngredientUsages(recipe)
-          // 「グルテンなし」は「グルテンフリー」と重なるので出さない。未確認の項目も出さない
-          .filter(
-            (ingredient) =>
-              ingredient.usage === "used" ||
-              (ingredient.usage === "unused" && ingredient.key !== "uses_gluten"),
-          )
-          .map((ingredient) => (
-            <Tag key={ingredient.key}>
-              {ingredient.label}
-              {ingredient.usage === "used" ? "を使う" : "なし"}
-            </Tag>
-          ))}
+        {getIngredientLabels(recipe, "detail").map((item) => (
+          <Tag key={item.key} tone={item.unknown ? "quiet" : "neutral"}>
+            {item.text}
+          </Tag>
+        ))}
         </TagGroup>
       </div>
 
