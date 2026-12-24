@@ -162,10 +162,7 @@ export function getMakerLabel(brand: BrandMaker): string {
 
 /** 文の区切り（。！？と、その全角・半角の連続）で分け、空白を除いて比べる */
 function splitSentences(text: string): string[] {
-  return text
-    .replace(/\s+/g, "")
-    .split(/(?<=[。．！？!?]+)(?![。．！？!?])/)
-    .filter(Boolean);
+  return text.replace(/\s+/g, "").match(/[^。．！？!?]+[。．！？!?]*/g) ?? [];
 }
 
 /**
