@@ -33,7 +33,7 @@ npm run dev
 
 ## リンク死活チェック（WBS 6.4）
 
-`.github/workflows/link-check.yml` が毎週月曜9時（JST）に `scripts/check-links.mjs` を実行し、
+`.github/workflows/link-check.yml` は手動実行（Actionsタブの workflow_dispatch）のときだけ `scripts/check-links.mjs` を実行し、
 レシピの外部リンクを確認して `recipes.status` を更新します。
 
 - 404 / 410 / 接続不能 → `link_broken` に変更（一覧・詳細から自動的に外れる）
