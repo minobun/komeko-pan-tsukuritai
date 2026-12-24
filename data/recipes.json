@@ -1,0 +1,50 @@
+[
+  {
+    "author_name": "ミコおばちゃんのMy粉のキッチン",
+    "bread_type_id": "6c1f8373-9c32-4697-8664-d34dbb769ef0",
+    "created_at": "2026-07-18T11:25:29.733685+00:00",
+    "id": "586c4c10-737e-463a-970c-731b5fb94c90",
+    "last_checked_at": null,
+    "memo": "リピしました。",
+    "site_name": "Cookpad",
+    "status": "published",
+    "title": "米粉のスコーン",
+    "updated_at": "2026-07-19T01:23:43.654773+00:00",
+    "url": "https://cookpad.com/jp/recipes/19600420",
+    "uses_gluten": false,
+    "uses_oil": true,
+    "uses_psyllium": false
+  },
+  {
+    "author_name": "ななたま",
+    "bread_type_id": "be53c8e2-3852-4b95-a8e7-90d3ca8638a6",
+    "created_at": "2026-07-18T11:18:29.681708+00:00",
+    "id": "cf16889c-c232-4778-935b-5b22163a6ca6",
+    "last_checked_at": null,
+    "memo": "どの米粉を利用しているのかわかりませんでした。富澤商店の九州産ミズホチカラ製パン用で作成し、お餅のようにもっちりして美味しかったです。",
+    "site_name": "Instagram",
+    "status": "published",
+    "title": "もちもちの丸パン",
+    "updated_at": "2026-07-19T01:23:32.607872+00:00",
+    "url": "https://www.instagram.com/reel/DS-FsfckQxd/",
+    "uses_gluten": false,
+    "uses_oil": true,
+    "uses_psyllium": true
+  },
+  {
+    "author_name": "ハセ",
+    "bread_type_id": "7b2abfff-bc44-44bb-b37b-1facc771b24e",
+    "created_at": "2026-07-18T09:01:15.058354+00:00",
+    "id": "d2471089-2c14-491b-85ae-267a3582544c",
+    "last_checked_at": "2026-07-18T09:01:50+00:00",
+    "memo": "油なし・サイリウムなしでここまで美味しくなるとは...！！私は毎週リピしてます。",
+    "site_name": "Instagram",
+    "status": "published",
+    "title": "油なしサイリウムなしで美味しい米粉食パン",
+    "updated_at": "2026-07-19T01:23:23.300719+00:00",
+    "url": "https://www.instagram.com/reel/DVVAtfgkiGE/",
+    "uses_gluten": false,
+    "uses_oil": false,
+    "uses_psyllium": false
+  }
+]
