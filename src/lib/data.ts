@@ -10,6 +10,7 @@ import type {
   BreadType,
   FlourBrand,
   Recipe,
+  RecommendedRecipe,
 } from "./types";
 
 // PostgRESTはuuid以外のidを400で弾くため、詳細系は事前に形式チェックして404扱いにする
@@ -83,6 +84,28 @@ export async function getLatestRecipes(limit: number): Promise<Recipe[]> {
       .limit(limit);
     if (error) throw new Error(`getLatestRecipes failed: ${error.message}`);
     return (data ?? []) as unknown as Recipe[];
+  });
+}
+
+/**
+ * 運営者のおすすめレシピ（recommend_note があるもの）。
+ * 列が使えない間（マイグレーション前など）も他のページを壊さないよう、
+ * 一覧・詳細の取得とは別のクエリにし、失敗したら空にする
+ */
+export async function getRecommendedRecipes(
+  limit: number,
+): Promise<RecommendedRecipe[]> {
+  return withFallback("getRecommendedRecipes", [], async () => {
+    const { data, error } = await getSupabaseClient()
+      .from("recipes")
+      .select(`recommend_note, ${RECIPE_SELECT}`)
+      .eq("status", "published")
+      .not("recommend_note", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    if (error)
+      throw new Error(`getRecommendedRecipes failed: ${error.message}`);
+    return (data ?? []) as unknown as RecommendedRecipe[];
   });
 }
 

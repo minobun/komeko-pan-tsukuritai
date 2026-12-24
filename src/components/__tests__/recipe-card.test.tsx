@@ -115,8 +115,10 @@ describe("RecipeCard バッジ（issue #104）", () => {
     expect(screen.getByText("油なし")).toBeDefined();
   });
 
-  it("使用有無が未確認の材料はタグを出さない", () => {
+  it("使用有無が未確認の材料は「不明」と出し、「なし」とは書かない", () => {
     render(<RecipeCard recipe={makeRecipe()} />);
+    expect(screen.getByText("サイリウム不明")).toBeDefined();
+    expect(screen.getByText("油不明")).toBeDefined();
     expect(screen.queryByText("サイリウムなし")).toBeNull();
     expect(screen.queryByText("油なし")).toBeNull();
   });

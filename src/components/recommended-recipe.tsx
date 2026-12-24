@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { getIngredientLabels, isGlutenFree, type RecommendedRecipe } from "@/lib/types";
+import { Tag, TagGroup } from "./tag";
+
+/**
+ * トップの「運営者のおすすめ」。どれを出すかは recipes.recommend_note で決める
+ * （data/recipes.json を直すPRで切り替えられる）。色は3トーン＋アクセントの範囲に収める
+ */
+export function RecommendedRecipeCard({ recipe }: { recipe: RecommendedRecipe }) {
+  return (
+    <section
+      aria-labelledby="recommended-heading"
+      className="max-w-3xl rounded-lg border border-stone-200 bg-white p-5"
+    >
+      <h2
+        id="recommended-heading"
+        className="text-sm font-semibold text-amber-800"
+      >
+        運営者のおすすめ
+      </h2>
+      <h3 className="mt-2 text-lg font-bold leading-snug text-stone-900">
+        <Link href={`/recipes/${recipe.id}`} className="hover:underline">
+          {recipe.title}
+        </Link>
+      </h3>
+      <p className="mt-1 text-xs text-stone-500">
+        {recipe.bread_type && <>{recipe.bread_type.name} ・ </>}
+        {recipe.site_name} ／ {recipe.author_name}さん
+      </p>
+      <p className="mt-3 text-sm leading-relaxed text-stone-700">
+        {recipe.recommend_note}
+      </p>
+      <div className="mt-3">
+        <TagGroup label="材料">
+          {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}
+          {getIngredientLabels(recipe, "card").map((item) => (
+            <Tag key={item.key} tone={item.unknown ? "quiet" : "neutral"}>
+              {item.text}
+            </Tag>
+          ))}
+        </TagGroup>
+      </div>
+      <a
+        href={recipe.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-800 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-900"
+      >
+        {recipe.site_name}でレシピを見る ↗
+      </a>
+    </section>
+  );
+}

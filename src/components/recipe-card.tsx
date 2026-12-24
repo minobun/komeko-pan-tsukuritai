@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   countReviews,
-  getRecipeIngredientUsages,
+  getIngredientLabels,
   getSpecifiedBrands,
   getSpecifiedSources,
   hasBakedReview,
@@ -17,12 +17,8 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
   // 米粉はレシピが指定したものではないため、一覧には混ぜない（issue #109）
   const brands = getSpecifiedBrands(recipe);
   const reviewCount = countReviews(recipe);
-  // グルテンは銘柄側の成分で判定する「グルテンフリー」バッジと紛らわしいので、
-  // 材料タグとしてはサイリウム・油だけを出す（issue #104）
-  const freeIngredients = getRecipeIngredientUsages(recipe).filter(
-    (ingredient) =>
-      ingredient.usage === "unused" && ingredient.key !== "uses_gluten",
-  );
+  // 材料はサイリウム・油の「なし」と「不明」を出す（グルテンは銘柄側の判定を使う）
+  const ingredientLabels = getIngredientLabels(recipe, "card");
 
   return (
     // カード全体をクリック可能にしつつ銘柄リンクも置けるよう、タイトルのリンクを
@@ -49,8 +45,10 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
       <div className="mt-3 space-y-1.5">
         <TagGroup label="材料">
           {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}
-          {freeIngredients.map((ingredient) => (
-            <Tag key={ingredient.key}>{ingredient.label}なし</Tag>
+          {ingredientLabels.map((item) => (
+            <Tag key={item.key} tone={item.unknown ? "quiet" : "neutral"}>
+              {item.text}
+            </Tag>
           ))}
         </TagGroup>
         {/* レシピ本文に銘柄の記載があるかは検証レベルの明示なので一覧にも出す（spec §2） */}
