@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { getMakerName, type FlourBrand } from "@/lib/types";
 import { BrandImage } from "./brand-image";
-import { Tag } from "./tag";
+import { Tag, TagGroup } from "./tag";
 
 export function BrandChips({ brand }: { brand: FlourBrand }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
-      <Tag>{brand.has_gluten ? "グルテン入り" : "グルテンフリー"}</Tag>
-      {brand.has_psyllium && <Tag>サイリウム配合</Tag>}
-      {brand.is_bread_use && <Tag>製パン用</Tag>}
-      {brand.is_discontinued && <Tag tone="notice">廃番</Tag>}
+    // 成分・用途と、販売状況とで行を分ける
+    <div className="space-y-1.5">
+      <TagGroup label="成分">
+        <Tag>{brand.has_gluten ? "グルテン入り" : "グルテンフリー"}</Tag>
+        {brand.has_psyllium && <Tag>サイリウム配合</Tag>}
+        {brand.is_bread_use && <Tag>製パン用</Tag>}
+      </TagGroup>
+      <TagGroup label="販売">
+        {brand.is_discontinued && <Tag tone="notice">廃番</Tag>}
+      </TagGroup>
     </div>
   );
 }

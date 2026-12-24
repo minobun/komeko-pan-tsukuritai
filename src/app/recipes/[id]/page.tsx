@@ -5,7 +5,7 @@ import { BakedBadge } from "@/components/baked-badge";
 import { JsonLd } from "@/components/json-ld";
 import { RecipeReviewList } from "@/components/recipe-review-list";
 import { SpecifiedFlourBadge } from "@/components/specified-flour-badge";
-import { Tag } from "@/components/tag";
+import { Tag, TagGroup } from "@/components/tag";
 import { getRecipeById, getRecipes } from "@/lib/data";
 import { buildPageMetadata } from "@/lib/metadata";
 import {
@@ -96,7 +96,8 @@ export default async function RecipeDetailPage({ params }: Props) {
         {recipe.bread_type && <>{recipe.bread_type.name} ・ </>}
         {recipe.site_name} ／ {recipe.author_name}さん
       </p>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      <div className="mt-3">
+        <TagGroup label="材料">
         {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}
         {getRecipeIngredientUsages(recipe)
           // 「グルテンなし」は「グルテンフリー」と重なるので出さない。未確認の項目も出さない
@@ -111,6 +112,7 @@ export default async function RecipeDetailPage({ params }: Props) {
               {ingredient.usage === "used" ? "を使う" : "なし"}
             </Tag>
           ))}
+        </TagGroup>
       </div>
 
       <div className="mt-5">

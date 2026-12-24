@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 
 /**
  * 画面内の小さなラベル（バッジ）の共通見た目。
@@ -28,5 +28,31 @@ export function Tag({
     >
       {children}
     </span>
+  );
+}
+
+/**
+ * 同じ種類のラベルを1行にまとめ、先頭に小さな見出しを付ける。
+ * 種類（材料・確認・販売 など）ごとに行を分けると、色に頼らず読み分けられる。
+ * 中身が空のときは行ごと出さない。
+ */
+export function TagGroup({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  const items = Children.toArray(children);
+  if (items.length === 0) return null;
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex flex-wrap items-center gap-1.5"
+    >
+      <span className="w-8 shrink-0 text-xs text-stone-400">{label}</span>
+      {items}
+    </div>
   );
 }

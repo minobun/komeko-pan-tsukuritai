@@ -10,7 +10,7 @@ import {
 } from "@/lib/types";
 import { BakedBadge } from "./baked-badge";
 import { SpecifiedFlourBadge } from "./specified-flour-badge";
-import { Tag } from "./tag";
+import { Tag, TagGroup } from "./tag";
 
 export function RecipeCard({ recipe }: { recipe: Recipe }) {
   // レシピ本文に記載のある米粉だけを出す。運営者が独自に紐付けた「作れるかも」の
@@ -44,16 +44,21 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
         {recipe.bread_type && <>{recipe.bread_type.name} ・ </>}
         {recipe.site_name} ／ {recipe.author_name}さん
       </p>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}
-        {freeIngredients.map((ingredient) => (
-          <Tag key={ingredient.key}>{ingredient.label}なし</Tag>
-        ))}
+      {/* ラベルは種類ごとに行を分ける：材料の特徴と、銘柄・試作の確認状況 */}
+      <div className="mt-3 space-y-1.5">
+        <TagGroup label="材料">
+          {isGlutenFree(recipe) && <Tag>グルテンフリー</Tag>}
+          {freeIngredients.map((ingredient) => (
+            <Tag key={ingredient.key}>{ingredient.label}なし</Tag>
+          ))}
+        </TagGroup>
         {/* レシピ本文に銘柄の記載があるかは検証レベルの明示なので一覧にも出す（spec §2） */}
-        {getSpecifiedSources(recipe).map((source) => (
-          <SpecifiedFlourBadge key={source} source={source} />
-        ))}
-        {hasBakedReview(recipe) && <BakedBadge />}
+        <TagGroup label="確認">
+          {getSpecifiedSources(recipe).map((source) => (
+            <SpecifiedFlourBadge key={source} source={source} />
+          ))}
+          {hasBakedReview(recipe) && <BakedBadge />}
+        </TagGroup>
       </div>
       {brands.length > 0 && (
         // カード全体を覆うタイトルリンクより手前に出さないとタップできない。
