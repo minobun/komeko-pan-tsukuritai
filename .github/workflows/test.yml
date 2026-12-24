@@ -7,6 +7,10 @@ on:
   push:
     branches: [main]
 
+# GITHUB_TOKEN はリポジトリの読み取りだけに絞る（最小権限）
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
