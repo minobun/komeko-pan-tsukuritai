@@ -24,9 +24,14 @@ export function BrandChips({ brand }: { brand: FlourBrand }) {
           製パン用
         </span>
       )}
-      {brand.is_discontinued && (
+      {brand.is_discontinued === true && (
         <span className="rounded-full border border-red-200 bg-white px-2 py-0.5 text-xs font-medium text-red-600">
           廃番
+        </span>
+      )}
+      {brand.is_discontinued === null && (
+        <span className="rounded-full border border-stone-200 bg-white px-2 py-0.5 text-xs font-medium text-stone-500">
+          販売状況不明
         </span>
       )}
     </div>

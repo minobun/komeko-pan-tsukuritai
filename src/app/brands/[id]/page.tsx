@@ -107,7 +107,7 @@ export default async function BrandDetailPage({ params }: Props) {
           <div className="mt-3">
             <BrandChips brand={brand} />
           </div>
-          {brand.is_discontinued && (
+          {brand.is_discontinued === true && (
             <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
               この銘柄は廃番（または販売終了）と思われます。店頭在庫や後継品をご確認ください。
             </p>
