@@ -267,7 +267,8 @@ export function getIngredientLabels(
   recipe: Pick<Recipe, RecipeIngredientKey>,
   mode: "card" | "detail",
 ): IngredientLabel[] {
-  return getRecipeIngredientUsages(recipe).flatMap(({ key, label, usage }) => {
+  return getRecipeIngredientUsages(recipe).flatMap(
+    ({ key, label, usage }): IngredientLabel[] => {
     if (key === "uses_gluten") {
       return mode === "detail" && usage === "used"
         ? [{ key, text: `${label}を使う`, unknown: false }]
@@ -276,7 +277,8 @@ export function getIngredientLabels(
     if (usage === "unknown") return [{ key, text: `${label}不明`, unknown: true }];
     if (usage === "unused") return [{ key, text: `${label}なし`, unknown: false }];
     return mode === "detail" ? [{ key, text: `${label}を使う`, unknown: false }] : [];
-  });
+    },
+  );
 }
 
 /**
