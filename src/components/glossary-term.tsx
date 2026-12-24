@@ -55,7 +55,7 @@ export function GlossaryTerm({ id, children }: Props) {
           role="tooltip"
           id={tooltipId}
           // 見出しの中でも使うため、フォントサイズ・色は用語集の説明として固定する
-          className="absolute left-0 top-full z-10 mt-1 block w-64 rounded-lg border border-amber-100 bg-white p-3 text-left text-xs font-normal leading-relaxed text-stone-700 shadow-lg sm:w-72"
+          className="absolute left-0 top-full z-10 mt-1 block w-64 rounded-lg border border-stone-200 bg-white p-3 text-left text-xs font-normal leading-relaxed text-stone-700 shadow-lg sm:w-72"
         >
           {description}
         </span>

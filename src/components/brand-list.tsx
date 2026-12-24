@@ -11,13 +11,13 @@ type Props = {
 export function BrandList({ brands, reviewCounts }: Props) {
   if (brands.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-stone-300 bg-white px-4 py-8 text-center text-sm text-stone-500">
+      <p className="max-w-3xl rounded-lg border border-dashed border-stone-300 bg-white px-4 py-8 text-center text-sm text-stone-500">
         条件に合う銘柄が見つかりませんでした。
       </p>
     );
   }
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex max-w-3xl flex-col gap-3">
       {brands.map((brand) => (
         <li key={brand.id}>
           <BrandListItem

@@ -34,12 +34,10 @@ export default async function BrandsPage() {
           })),
         )}
       />
-      <h1 className="text-2xl font-bold text-stone-900">
-        <GlossaryTerm id="komeko" />
-        銘柄一覧
-      </h1>
+      <h1 className="text-2xl font-bold text-stone-900">米粉の銘柄から探す</h1>
       <p className="mt-2 text-sm text-stone-600">
-        銘柄ごとの成分情報と、その銘柄で作れるレシピの逆引きを掲載しています。
+        <GlossaryTerm id="komeko" />
+        の銘柄ごとに、成分と、その米粉で作れるレシピをまとめています。
       </p>
       <div className="mt-6">
         <Suspense

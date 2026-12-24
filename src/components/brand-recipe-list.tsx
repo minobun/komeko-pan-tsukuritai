@@ -53,7 +53,7 @@ export function BrandRecipeList({ rows }: { rows: BrandRecipe[] }) {
           このパン種別のレシピはありません。
         </p>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-4 max-w-3xl space-y-3">
           {filtered.map((row) => (
             <li key={row.recipe!.id}>
               <BrandRecipeCard row={row} />

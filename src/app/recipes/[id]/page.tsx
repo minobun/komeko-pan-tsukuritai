@@ -19,6 +19,7 @@ import {
   getReviewEntries,
   hasBakedReview,
   isGlutenFree,
+  isMemoRepeatedInReviews,
 } from "@/lib/types";
 
 export const revalidate = 300;
@@ -69,6 +70,14 @@ export default async function RecipeDetailPage({ params }: Props) {
 
   const listedFlours = getListedFlours(recipe);
   const reviewEntries = getReviewEntries(recipe);
+  // 運営者コメントが感想と同じ文なら、感想側だけを出す（issue #143）
+  const showMemo =
+    recipe.memo !== null &&
+    recipe.memo !== "" &&
+    !isMemoRepeatedInReviews(
+      recipe.memo,
+      reviewEntries.map((entry) => entry.review.body),
+    );
 
   return (
     <article>
@@ -76,13 +85,13 @@ export default async function RecipeDetailPage({ params }: Props) {
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: "ホーム", path: "/" },
-          { name: "レシピ一覧", path: "/recipes" },
+          { name: "レシピから探す", path: "/recipes" },
           { name: recipe.title, path: `/recipes/${recipe.id}` },
         ])}
       />
       <nav className="text-xs text-stone-500" aria-label="パンくず">
         <Link href="/recipes" className="hover:text-amber-800">
-          レシピ一覧
+          レシピから探す
         </Link>
         <span className="mx-1">/</span>
         <span>{recipe.title}</span>
@@ -120,13 +129,13 @@ export default async function RecipeDetailPage({ params }: Props) {
           href={recipe.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-amber-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-800"
+          className="inline-flex items-center gap-2 rounded-full bg-amber-800 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-900"
         >
           {recipe.site_name}でレシピを見る ↗
         </a>
       </div>
 
-      {recipe.memo && (
+      {showMemo && (
         // 誰の発言か分かるよう「運営者のコメント」であることを明示する（issue #66）
         <p className="mt-5 border-l-2 border-stone-200 pl-3 text-sm leading-relaxed text-stone-700">
           <span className="text-stone-500">運営者のコメント：</span>
@@ -157,7 +166,7 @@ export default async function RecipeDetailPage({ params }: Props) {
                     {flour.brand ? (
                       <Link
                         href={`/brands/${flour.brand.id}`}
-                        className="font-semibold text-amber-900 hover:underline"
+                        className="font-semibold text-amber-800 hover:underline"
                       >
                         {formatBrandName(flour.brand)}
                       </Link>

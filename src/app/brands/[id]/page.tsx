@@ -19,7 +19,7 @@ import {
 import {
   formatBrandName,
   getConfirmedBrandRecipes,
-  getMakerName,
+  getMakerLabel,
   getPossibleBrandRecipes,
 } from "@/lib/types";
 
@@ -82,25 +82,28 @@ export default async function BrandDetailPage({ params }: Props) {
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: "ホーム", path: "/" },
-          { name: "米粉銘柄一覧", path: "/brands" },
+          { name: "米粉の銘柄から探す", path: "/brands" },
           { name: brand.product_name, path: `/brands/${brand.id}` },
         ])}
       />
       <nav className="text-xs text-stone-500" aria-label="パンくず">
         <Link href="/brands" className="hover:text-amber-800">
-          米粉銘柄一覧
+          米粉の銘柄から探す
         </Link>
         <span className="mx-1">/</span>
         <span>{brand.product_name}</span>
       </nav>
 
-      <div className="mt-4 grid gap-6 sm:grid-cols-[200px_1fr]">
+      {/* 画像がない銘柄では画像の列を作らない（issue #143） */}
+      <div
+        className={`mt-4 grid gap-6 ${brand.image_url ? "sm:grid-cols-[200px_1fr]" : ""}`}
+      >
         <BrandImage
           brand={brand}
           className="h-48 w-full rounded-lg border border-stone-200 sm:h-52"
         />
         <div>
-          <p className="text-sm text-stone-500">{getMakerName(brand)}</p>
+          <p className="text-sm text-stone-500">{getMakerLabel(brand)}</p>
           <h1 className="mt-1 text-2xl font-bold text-stone-900">
             {brand.product_name}
           </h1>
@@ -108,7 +111,7 @@ export default async function BrandDetailPage({ params }: Props) {
             <BrandChips brand={brand} />
           </div>
           {brand.is_discontinued === true && (
-            <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p className="mt-3 rounded-md border border-red-200 bg-white px-3 py-2 text-sm text-red-700">
               この銘柄は廃番（または販売終了）と思われます。店頭在庫や後継品をご確認ください。
             </p>
           )}
@@ -142,7 +145,7 @@ export default async function BrandDetailPage({ params }: Props) {
                 href={brand.purchase_url_amazon}
                 target="_blank"
                 rel="sponsored noopener noreferrer"
-                className="rounded-full bg-amber-700 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-amber-800"
+                className="rounded-full border border-stone-300 bg-white px-4 py-1.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100"
               >
                 Amazonで見る
               </a>
@@ -152,7 +155,7 @@ export default async function BrandDetailPage({ params }: Props) {
                 href={brand.purchase_url_rakuten}
                 target="_blank"
                 rel="sponsored noopener noreferrer"
-                className="rounded-full bg-red-700 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-red-800"
+                className="rounded-full border border-stone-300 bg-white px-4 py-1.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100"
               >
                 楽天で見る
               </a>
@@ -172,11 +175,15 @@ export default async function BrandDetailPage({ params }: Props) {
 
       <section className="mt-10">
         <h2 className="text-lg font-bold text-stone-900">
-          {brand.product_name}で作れるレシピ（{confirmedRecipes.length}件）
+          この米粉で作れるレシピ
+          {confirmedRecipes.length > 0 && <>（{confirmedRecipes.length}件）</>}
         </h2>
-        <p className="mt-1 text-xs text-stone-500">
-          レシピ本文に銘柄の指定があるもの、または写真・動画から銘柄を目視で確認できたものです。
-        </p>
+        {/* 0件のときは説明を省き、「まだ登録されていません」の1行だけにする（issue #143） */}
+        {confirmedRecipes.length > 0 && (
+          <p className="mt-1 text-xs text-stone-500">
+            レシピ本文に銘柄の指定があるもの、または写真・動画から銘柄を目視で確認できたものです。
+          </p>
+        )}
         <BrandRecipeList rows={confirmedRecipes} />
       </section>
 
@@ -189,10 +196,9 @@ export default async function BrandDetailPage({ params }: Props) {
             作れるかも？なレシピ（{possibleRecipes.length}件）
           </h2>
           <p className="mt-1 text-xs text-stone-500">
-            レシピに{brand.product_name}
-            の記載はありませんが、この米粉でも作れると考えて運営者が紐付けたレシピです。
+            レシピにこの米粉の記載はありませんが、この米粉でも作れると考えて運営者が紐付けたレシピです。
           </p>
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-4 max-w-3xl space-y-3">
             {possibleRecipes.map((row) => (
               <li key={row.recipe!.id}>
                 <BrandRecipeCard row={row} />

@@ -7,3 +7,18 @@
 body {
   font-family: var(--font-sans);
 }
+
+/* 日本語を文節で折り返し、「仕上が／り」「製／菓用米粉」のような切れ方を防ぐ（issue #143） */
+html {
+  word-break: auto-phrase;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}

@@ -127,7 +127,7 @@ export function RecipeFilters({ recipes, breadTypes, brands }: Props) {
           <label className="flex items-center gap-2 text-sm text-stone-600">
             <input
               type="checkbox"
-              className="size-4 accent-amber-700"
+              className="size-4 accent-amber-800"
               checked={specifiedOnly}
               onChange={(e) => updateParam("sp", e.target.checked ? "1" : "")}
             />
@@ -136,7 +136,7 @@ export function RecipeFilters({ recipes, breadTypes, brands }: Props) {
           <label className="flex items-center gap-2 text-sm text-stone-600">
             <input
               type="checkbox"
-              className="size-4 accent-amber-700"
+              className="size-4 accent-amber-800"
               checked={glutenFreeOnly}
               onChange={(e) => updateParam("gf", e.target.checked ? "1" : "")}
             />
@@ -145,7 +145,7 @@ export function RecipeFilters({ recipes, breadTypes, brands }: Props) {
           <label className="flex items-center gap-2 text-sm text-stone-600">
             <input
               type="checkbox"
-              className="size-4 accent-amber-700"
+              className="size-4 accent-amber-800"
               checked={psylliumFreeOnly}
               onChange={(e) => updateParam("pf", e.target.checked ? "1" : "")}
             />
@@ -154,7 +154,7 @@ export function RecipeFilters({ recipes, breadTypes, brands }: Props) {
           <label className="flex items-center gap-2 text-sm text-stone-600">
             <input
               type="checkbox"
-              className="size-4 accent-amber-700"
+              className="size-4 accent-amber-800"
               checked={oilFreeOnly}
               onChange={(e) => updateParam("of", e.target.checked ? "1" : "")}
             />

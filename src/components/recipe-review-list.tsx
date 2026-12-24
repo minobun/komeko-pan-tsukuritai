@@ -7,6 +7,7 @@
 import { useMemo, useState } from "react";
 import { filterReviewEntriesByBrand } from "@/lib/filters";
 import { formatBrandName, type ReviewEntry } from "@/lib/types";
+import { Tag } from "./tag";
 
 export function RecipeReviewList({ entries }: { entries: ReviewEntry[] }) {
   const [brandId, setBrandId] = useState("");
@@ -60,13 +61,11 @@ export function RecipeReviewList({ entries }: { entries: ReviewEntry[] }) {
           {filtered.map((entry) => (
             <li
               key={entry.review.id}
-              className="rounded-lg border border-amber-100 bg-white p-4 shadow-sm"
+              className="rounded-lg border border-stone-200 bg-white p-4"
             >
               <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
                 {entry.brand && (
-                  <span className="rounded bg-amber-50 px-2 py-0.5 text-amber-900">
-                    {formatBrandName(entry.brand)}
-                  </span>
+                  <Tag tone="quiet">{formatBrandName(entry.brand)}</Tag>
                 )}
                 <span>
                   {entry.review.author_type === "operator"
@@ -87,8 +86,9 @@ export function RecipeReviewList({ entries }: { entries: ReviewEntry[] }) {
                 />
               )}
               {entry.review.flour_tips && (
-                <p className="mt-2 rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                  米粉の工夫：{entry.review.flour_tips}
+                <p className="mt-2 border-l-2 border-stone-200 pl-3 text-sm text-stone-600">
+                  <span className="text-stone-500">米粉の工夫：</span>
+                  {entry.review.flour_tips}
                 </p>
               )}
             </li>

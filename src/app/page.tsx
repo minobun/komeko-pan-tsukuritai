@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrandCard } from "@/components/brand-card";
+import { BrandListItem } from "@/components/brand-list-item";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { JsonLd } from "@/components/json-ld";
 import { RecipeCard } from "@/components/recipe-card";
@@ -19,7 +19,7 @@ function SectionHeading({
   linkLabel: string;
 }) {
   return (
-    <div className="flex items-baseline justify-between">
+    <div className="flex max-w-3xl items-baseline justify-between">
       <h2 className="text-xl font-bold text-stone-900">{title}</h2>
       <Link
         href={href}
@@ -33,42 +33,35 @@ function SectionHeading({
 
 export default async function Home() {
   const [latestRecipes, featuredBrands] = await Promise.all([
-    getLatestRecipes(6),
+    getLatestRecipes(3),
     getFeaturedBrands(4),
   ]);
 
   return (
     <div className="space-y-12">
       <JsonLd data={buildWebSiteSchema()} />
-      {/* 文字色は背景 amber-900 に対し WCAG AA（4.5:1）以上を維持する（issue #63） */}
-      <section className="rounded-xl bg-amber-900 px-6 py-10 text-white sm:px-10">
-        <h1 className="text-2xl font-bold leading-snug sm:text-3xl">
-          米粉パンのレシピを、
-          <br className="sm:hidden" />
-          「米粉の銘柄」から探せるサイト
+      {/* 画面全体の色数を抑えるため、ヒーローも白地にする。
+          文章は2文に絞り、スマホでも1画面目にレシピが見えるようにする（issue #143） */}
+      <section className="rounded-xl border border-stone-200 bg-white px-5 py-7 sm:px-10 sm:py-9">
+        <h1 className="text-2xl font-bold leading-snug text-stone-900 sm:text-3xl">
+          米粉パンのレシピを、「米粉の銘柄」から探せるサイト
         </h1>
-        {/* 文の切れ目で改行を揃えるため、1文ずつ段落に分ける（issue #103）。
-            長文をベタで折り返すと意味の切れ目と改行位置がずれて読みにくい */}
-        <div className="mt-4 max-w-2xl space-y-1.5 text-sm leading-relaxed text-amber-50 sm:text-base">
-          <p>
-            米粉はメーカー・銘柄によって
-            <GlossaryTerm id="water_absorption" />
-            などの性質が異なり、同じレシピでも米粉パンの仕上がりが変わります。
-          </p>
-          <p>家にある米粉を選ぶと、その米粉で作れるレシピが見つかります。</p>
-          <p>レシピはすべて外部サイトへのリンクで、レシピ本文は掲載していません。</p>
-        </div>
-        <div className="mt-6 flex flex-wrap gap-3">
-          {/* 入口は「レシピから」「米粉の銘柄から」の2つだけにする */}
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-stone-600 sm:text-base">
+          米粉は銘柄によって
+          <GlossaryTerm id="water_absorption" />
+          などの性質が違い、同じレシピでも仕上がりが変わります。家にある米粉から、作れるレシピを探せます（レシピはすべて外部サイトへのリンクです）。
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          {/* 入口は「レシピから」「米粉の銘柄から」の2つだけにし、同じ重さで並べる */}
           <Link
             href="/recipes"
-            className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+            className="rounded-full border border-amber-800 bg-white px-5 py-2 text-sm font-semibold text-amber-800 transition-colors hover:bg-stone-50"
           >
             レシピから探す
           </Link>
           <Link
             href="/brands"
-            className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+            className="rounded-full border border-amber-800 bg-white px-5 py-2 text-sm font-semibold text-amber-800 transition-colors hover:bg-stone-50"
           >
             米粉の銘柄から探す
           </Link>
@@ -86,7 +79,8 @@ export default async function Home() {
             レシピは準備中です。もうしばらくお待ちください。
           </p>
         ) : (
-          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          // 一覧ページと同じ縦1列で並べ、カードの見え方を揃える（issue #143）
+          <ul className="mt-4 flex max-w-3xl flex-col gap-3">
             {latestRecipes.map((recipe) => (
               <li key={recipe.id}>
                 <RecipeCard recipe={recipe} />
@@ -107,10 +101,11 @@ export default async function Home() {
             銘柄情報は準備中です。もうしばらくお待ちください。
           </p>
         ) : (
-          <ul className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          // 件数が少なくても横が空かないよう、銘柄一覧と同じ縦1列で並べる（issue #143）
+          <ul className="mt-4 flex max-w-3xl flex-col gap-3">
             {featuredBrands.map((brand) => (
               <li key={brand.id}>
-                <BrandCard brand={brand} />
+                <BrandListItem brand={brand} />
               </li>
             ))}
           </ul>
