@@ -1,0 +1,18 @@
+[
+  {
+    "created_at": "2026-07-19T01:07:51.88321+00:00",
+    "flour_brand_id": "ef8328bc-8f0f-4461-ba50-a2ea782239bd",
+    "id": "850c3763-cf34-48ec-a686-2ed0214c9b9b",
+    "recipe_id": "586c4c10-737e-463a-970c-731b5fb94c90",
+    "source": "text",
+    "updated_at": "2026-07-19T01:07:51.88321+00:00"
+  },
+  {
+    "created_at": "2026-07-19T01:07:51.88321+00:00",
+    "flour_brand_id": "1b390dc8-9f34-4ca3-8a0d-66cd5d8cddca",
+    "id": "9c016490-9de5-4845-8996-764ac54ddd06",
+    "recipe_id": "d2471089-2c14-491b-85ae-267a3582544c",
+    "source": "text",
+    "updated_at": "2026-07-19T01:07:51.88321+00:00"
+  }
+]
