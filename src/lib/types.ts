@@ -290,6 +290,19 @@ export function hasBakedReview(recipe: Pick<Recipe, "flours">): boolean {
 }
 
 /** レシピに紐づく感想（全銘柄分）の合計件数。一覧の「感想 n件」表示に使う */
+/**
+ * トップに出すレシピ。運営者が試作した（感想がある）ものを新しい順に優先し、
+ * 公式レシピなど未試作の追加分で試作済みのレシピが押し出されないようにする。
+ * 試作済みが1件もないときは、新しい順のまま出す
+ */
+export function pickBakedRecipesFirst<T extends Pick<Recipe, "flours">>(
+  recipes: T[],
+  limit: number,
+): T[] {
+  const baked = recipes.filter(hasBakedReview);
+  return (baked.length > 0 ? baked : recipes).slice(0, limit);
+}
+
 export function countReviews(recipe: Pick<Recipe, "flours">): number {
   return recipe.flours.reduce((sum, f) => sum + f.reviews.length, 0);
 }

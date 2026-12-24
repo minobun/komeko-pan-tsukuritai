@@ -7,10 +7,7 @@ import { BrandImage } from "@/components/brand-image";
 import { BrandRecipeCard } from "@/components/brand-recipe-card";
 import { BrandRecipeList } from "@/components/brand-recipe-list";
 import { JsonLd } from "@/components/json-ld";
-import {
-  buildBrandProductSchema,
-  buildBreadcrumbSchema,
-} from "@/lib/structured-data";
+import { buildBreadcrumbSchema } from "@/lib/structured-data";
 import {
   getFlourBrandById,
   getFlourBrands,
@@ -78,7 +75,6 @@ export default async function BrandDetailPage({ params }: Props) {
 
   return (
     <article>
-      <JsonLd data={buildBrandProductSchema(brand, brandRecipes)} />
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: "ホーム", path: "/" },

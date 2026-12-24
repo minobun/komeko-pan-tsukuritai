@@ -133,33 +133,34 @@ export function RecipeFilters({ recipes, breadTypes, brands }: Props) {
             />
             銘柄特定済み
           </label>
-          <label className="flex items-center gap-2 text-sm text-stone-600">
-            <input
-              type="checkbox"
-              className="size-4 accent-amber-800"
-              checked={glutenFreeOnly}
-              onChange={(e) => updateParam("gf", e.target.checked ? "1" : "")}
-            />
-            グルテンフリーのみ
-          </label>
-          <label className="flex items-center gap-2 text-sm text-stone-600">
-            <input
-              type="checkbox"
-              className="size-4 accent-amber-800"
-              checked={psylliumFreeOnly}
-              onChange={(e) => updateParam("pf", e.target.checked ? "1" : "")}
-            />
-            サイリウムなし
-          </label>
-          <label className="flex items-center gap-2 text-sm text-stone-600">
-            <input
-              type="checkbox"
-              className="size-4 accent-amber-800"
-              checked={oilFreeOnly}
-              onChange={(e) => updateParam("of", e.target.checked ? "1" : "")}
-            />
-            油なし
-          </label>
+          {/* 3つとも「このレシピで使わないもの」で絞る。言い方と形を揃えて1つにまとめる */}
+          <div
+            role="group"
+            aria-label="使わない材料"
+            className="flex w-full flex-wrap items-center gap-x-4 gap-y-2"
+          >
+            <span className="text-sm text-stone-500">使わない材料</span>
+            {[
+              { key: "gf", label: "グルテン", checked: glutenFreeOnly },
+              { key: "pf", label: "サイリウム", checked: psylliumFreeOnly },
+              { key: "of", label: "油", checked: oilFreeOnly },
+            ].map((item) => (
+              <label
+                key={item.key}
+                className="flex items-center gap-2 text-sm text-stone-600"
+              >
+                <input
+                  type="checkbox"
+                  className="size-4 accent-amber-800"
+                  checked={item.checked}
+                  onChange={(e) =>
+                    updateParam(item.key, e.target.checked ? "1" : "")
+                  }
+                />
+                {item.label}
+              </label>
+            ))}
+          </div>
         </div>
       </details>
       <p className="mt-3 text-sm text-stone-500">{filtered.length}件のレシピ</p>

@@ -22,6 +22,7 @@ import {
   type RecipeFlour,
   type Review,
   type SpecifiedFlour,
+  pickBakedRecipesFirst,
 } from "@/lib/types";
 import { describe, expect, it } from "vitest";
 import { getGlossaryTerm } from "@/lib/glossary";
@@ -613,5 +614,25 @@ describe("getIngredientLabels（材料のラベル・不明を含む）", () => 
       { key: "uses_psyllium", text: "サイリウムを使う", unknown: false },
       { key: "uses_oil", text: "油不明", unknown: true },
     ]);
+  });
+});
+
+describe("pickBakedRecipesFirst", () => {
+  const review = { id: "r", body: "b", author_type: "operator" };
+  const baked = (id: string) => ({ id, flours: [{ reviews: [review] }] });
+  const plain = (id: string) => ({ id, flours: [] });
+
+  it("試作済みのレシピだけを、渡された順に上限まで返す", () => {
+    const recipes = [plain("new1"), baked("a"), plain("new2"), baked("b"), baked("c"), baked("d")];
+    expect(
+      pickBakedRecipesFirst(recipes as never[], 3).map((r: { id: string }) => r.id),
+    ).toEqual(["a", "b", "c"]);
+  });
+
+  it("試作済みが1件もなければ、新しい順のまま返す", () => {
+    const recipes = [plain("x"), plain("y")];
+    expect(
+      pickBakedRecipesFirst(recipes as never[], 3).map((r: { id: string }) => r.id),
+    ).toEqual(["x", "y"]);
   });
 });

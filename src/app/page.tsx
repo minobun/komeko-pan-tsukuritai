@@ -10,6 +10,7 @@ import {
   getRecommendedRecipes,
 } from "@/lib/data";
 import { buildWebSiteSchema } from "@/lib/structured-data";
+import { pickBakedRecipesFirst } from "@/lib/types";
 
 // ISR: ビルド時＋5分ごと（または手動revalidate）にのみDBへアクセスする
 export const revalidate = 300;
@@ -38,10 +39,13 @@ function SectionHeading({
 
 export default async function Home() {
   const [latestRecipes, featuredBrands, recommended] = await Promise.all([
-    getLatestRecipes(3),
+    // 試作済みを優先して選ぶため、多めに取ってから絞る
+    getLatestRecipes(30),
     getFeaturedBrands(4),
     getRecommendedRecipes(1),
   ]);
+
+  const topRecipes = pickBakedRecipesFirst(latestRecipes, 3);
 
   return (
     <div className="space-y-12">
@@ -78,18 +82,18 @@ export default async function Home() {
 
       <section>
         <SectionHeading
-          title="新着レシピ"
+          title="運営者が試作したレシピ"
           href="/recipes"
           linkLabel="レシピをすべて見る"
         />
-        {latestRecipes.length === 0 ? (
+        {topRecipes.length === 0 ? (
           <p className="mt-4 text-sm text-stone-500">
             レシピは準備中です。もうしばらくお待ちください。
           </p>
         ) : (
           // 一覧ページと同じ縦1列で並べ、カードの見え方を揃える（issue #143）
           <ul className="mt-4 flex max-w-3xl flex-col gap-3">
-            {latestRecipes.map((recipe) => (
+            {topRecipes.map((recipe) => (
               <li key={recipe.id}>
                 <RecipeCard recipe={recipe} />
               </li>
