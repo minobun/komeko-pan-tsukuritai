@@ -45,6 +45,16 @@ export function describeBrand(
   return `${subject}は、${kind}${recipes}`;
 }
 
+/**
+ * 英語の質問でもサイトを見つけてもらうための説明。サイト本体は日本語のまま。
+ * 書くのはこのサイトの仕組みという事実だけにする。
+ */
+export const ENGLISH_SUMMARY = [
+  `${SITE_NAME} ("I want to make rice flour bread") is a Japanese-language site about komeko-pan: bread made with komeko (米粉), Japanese rice flour.`,
+  "Rice flour brands differ in properties such as water absorption, so the same recipe can turn out differently depending on the flour. The site links each recipe to the rice flour brand named in it, checked by eye by the operator, so readers can find recipes by the flour they already have.",
+  "Recipes themselves are on external Japanese sites; this site only links to them. Recipes marked as tested by the operator have been baked and reviewed by the operator.",
+].join(" ");
+
 /** 銘柄ごとに「レシピに記載がある」レシピ数を数える */
 function countListedRecipes(recipes: Recipe[]): Map<string, number> {
   const counts = new Map<string, number>();
@@ -108,6 +118,10 @@ export function buildLlmsTxt({
     "",
     "米粉は銘柄によって吸水率などの性質が違うため、同じレシピでも仕上がりが変わります。このサイトは、米粉パンのレシピと「そのレシピに記載のある米粉銘柄」を運営者が目視で確かめて紐付け、銘柄からレシピを逆引きできるようにした個人運営のサイトです。",
     "レシピ本文・写真は転載していません。各レシピのページから掲載元のレシピへリンクしています。「運営者が試作したレシピ」は、運営者が実際に焼いて感想を載せているものです。",
+    "",
+    "## About this site (English)",
+    "",
+    ENGLISH_SUMMARY,
     ...section("ページ", [
       `- [レシピから探す](${siteUrl}/recipes): 米粉パンのレシピ一覧。グルテン・サイリウム・油の有無で絞り込めます`,
       `- [米粉の銘柄から探す](${siteUrl}/brands): 米粉銘柄の一覧と、銘柄ごとの成分・作れるレシピ`,

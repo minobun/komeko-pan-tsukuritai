@@ -138,6 +138,13 @@ describe("buildLlmsTxt", () => {
     );
   });
 
+  it("英語の質問でも拾われるよう、ページ一覧の前に英語の説明を置く", () => {
+    const at = text.indexOf("## About this site (English)");
+    expect(at).toBeGreaterThan(0);
+    expect(at).toBeLessThan(text.indexOf("## ページ"));
+    expect(text).toContain("Japanese rice flour");
+  });
+
   it("外部レシピのURLやレシピ本文は載せない", () => {
     expect(text).not.toContain("https://example.com/recipe");
     expect(text).not.toContain("ふんわり焼けた");
