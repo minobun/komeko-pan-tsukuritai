@@ -27,6 +27,8 @@ type PageMetadataInput = {
   path: string;
   /** レシピ・銘柄の個別ページは article 扱いにする */
   type?: "website" | "article";
+  /** OGPのlocale。英語ページだけ "en_US" を渡す */
+  locale?: "ja_JP" | "en_US";
 };
 
 export function buildPageMetadata({
@@ -34,6 +36,7 @@ export function buildPageMetadata({
   description,
   path,
   type = "website",
+  locale = "ja_JP",
 }: PageMetadataInput): Metadata {
   return {
     title,
@@ -41,7 +44,7 @@ export function buildPageMetadata({
     alternates: { canonical: path },
     openGraph: {
       type,
-      locale: "ja_JP",
+      locale,
       siteName: SITE_NAME,
       url: path,
       title: `${title} | ${SITE_NAME}`,
