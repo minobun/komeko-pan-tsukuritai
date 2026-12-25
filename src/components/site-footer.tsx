@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EN_GUIDE_PATH } from "@/lib/english-guide";
 import { SITE_NAME } from "@/lib/site";
 import { NAV_ITEMS } from "./site-header";
 
@@ -18,6 +19,12 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            {/* 海外向けの英語ページ（日本語のナビとは分けて置く） */}
+            <li>
+              <Link href={EN_GUIDE_PATH} lang="en" className="hover:text-amber-800">
+                English
+              </Link>
+            </li>
           </ul>
           <p>© {new Date().getFullYear()} {SITE_NAME}</p>
         </div>
