@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   formatBrandName,
   getIngredientLabels,
+  getOperatorPhotoUrl,
   getSpecifiedBrands,
   isGlutenFree,
   type RecommendedRecipe,
@@ -14,6 +15,7 @@ import { Tag, TagGroup } from "./tag";
  */
 export function RecommendedRecipeCard({ recipe }: { recipe: RecommendedRecipe }) {
   const brands = getSpecifiedBrands(recipe);
+  const photoUrl = getOperatorPhotoUrl(recipe);
   return (
     <section
       aria-labelledby="recommended-heading"
@@ -25,6 +27,20 @@ export function RecommendedRecipeCard({ recipe }: { recipe: RecommendedRecipe })
       >
         運営者のおすすめ
       </h2>
+      {photoUrl && (
+        <figure className="mt-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photoUrl}
+            alt={`運営者が焼いた${recipe.title}`}
+            loading="lazy"
+            className="aspect-[4/3] w-full rounded-md object-cover sm:max-w-md"
+          />
+          <figcaption className="mt-1 text-xs text-stone-500">
+            運営者が焼いたもの
+          </figcaption>
+        </figure>
+      )}
       <h3 className="mt-2 text-lg font-bold leading-snug text-stone-900">
         <Link href={`/recipes/${recipe.id}`} className="hover:underline">
           {recipe.title}

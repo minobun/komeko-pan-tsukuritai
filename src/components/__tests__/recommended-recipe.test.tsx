@@ -51,4 +51,36 @@ describe("RecommendedRecipeCard", () => {
       "/recipes/recipe-1",
     );
   });
+
+  it("運営者が焼いた写真があれば出す", () => {
+    const withPhoto = {
+      ...recipe,
+      flours: [
+        {
+          result_memo: null,
+          brand: recipe.specified_flours[0].brand,
+          tags: [],
+          reviews: [
+            {
+              id: "rv",
+              body: "美味しかった",
+              flour_tips: null,
+              image_url: "/reviews/bread.webp",
+              author_name: "運営者",
+              author_type: "operator",
+              created_at: "2026-01-01T00:00:00Z",
+            },
+          ],
+        },
+      ],
+    } as unknown as RecommendedRecipe;
+    render(<RecommendedRecipeCard recipe={withPhoto} />);
+    const img = screen.getByRole("img", { name: `運営者が焼いた${recipe.title}` });
+    expect(img.getAttribute("src")).toBe("/reviews/bread.webp");
+  });
+
+  it("写真がなければ画像は出さない", () => {
+    render(<RecommendedRecipeCard recipe={recipe} />);
+    expect(screen.queryByRole("img")).toBeNull();
+  });
 });
