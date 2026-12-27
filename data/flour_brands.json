@@ -4,7 +4,7 @@
     "has_gluten": false,
     "has_psyllium": false,
     "id": "1b390dc8-9f34-4ca3-8a0d-66cd5d8cddca",
-    "image_url": null,
+    "image_url": "/brands/tomiz-mizuhochikara-pan-2_5kg.webp",
     "is_bread_use": true,
     "is_discontinued": false,
     "jan_code": null,
@@ -142,5 +142,23 @@
     "purchase_url_amazon": null,
     "purchase_url_rakuten": null,
     "updated_at": "2026-12-24T17:06:19+00:00"
+  },
+  {
+    "created_at": "2026-12-27T15:40:00+00:00",
+    "has_gluten": false,
+    "has_psyllium": false,
+    "id": "c43a4325-2e50-4cd6-9013-25213616c11f",
+    "image_url": "/brands/namisato-okome-no-kona-hakurikiko.webp",
+    "is_bread_use": false,
+    "is_discontinued": false,
+    "jan_code": null,
+    "maker_id": "7d58c514-4eca-456a-bc15-725a75676991",
+    "note": null,
+    "official_url": null,
+    "origin": "国産",
+    "product_name": "お米の粉 お料理自慢の薄力粉",
+    "purchase_url_amazon": null,
+    "purchase_url_rakuten": null,
+    "updated_at": "2026-12-27T15:40:00+00:00"
   }
 ]

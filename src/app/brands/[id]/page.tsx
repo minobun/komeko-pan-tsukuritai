@@ -3,7 +3,7 @@ import Link from "next/link";
 import { buildPageMetadata } from "@/lib/metadata";
 import { notFound } from "next/navigation";
 import { BrandChips } from "@/components/brand-card";
-import { BrandImage } from "@/components/brand-image";
+import { BrandPhoto } from "@/components/brand-photo";
 import { BrandRecipeCard } from "@/components/brand-recipe-card";
 import { BrandRecipeList } from "@/components/brand-recipe-list";
 import { JsonLd } from "@/components/json-ld";
@@ -94,7 +94,7 @@ export default async function BrandDetailPage({ params }: Props) {
       <div
         className={`mt-4 grid gap-6 ${brand.image_url ? "sm:grid-cols-[200px_1fr]" : ""}`}
       >
-        <BrandImage
+        <BrandPhoto
           brand={brand}
           className="h-48 w-full rounded-lg border border-stone-200 sm:h-52"
         />
