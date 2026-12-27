@@ -291,6 +291,23 @@ export function hasBakedReview(recipe: Pick<Recipe, "flours">): boolean {
 
 /** レシピに紐づく感想（全銘柄分）の合計件数。一覧の「感想 n件」表示に使う */
 /**
+ * 運営者が焼いたときの写真（運営者の感想に付いた最初の写真）。おすすめ枠で使う。
+ * 利用者の投稿写真は使わない。写真がなければ null
+ */
+export function getOperatorPhotoUrl(
+  recipe: Pick<Recipe, "flours">,
+): string | null {
+  for (const flour of recipe.flours) {
+    for (const review of flour.reviews) {
+      if (review.author_type === "operator" && review.image_url) {
+        return review.image_url;
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * トップに出すレシピ。運営者が試作した（感想がある）ものを新しい順に優先し、
  * 公式レシピなど未試作の追加分で試作済みのレシピが押し出されないようにする。
  * 試作済みが1件もないときは、新しい順のまま出す
