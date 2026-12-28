@@ -7,6 +7,7 @@ import { BrandPhoto } from "@/components/brand-photo";
 import { BrandRecipeCard } from "@/components/brand-recipe-card";
 import { BrandRecipeList } from "@/components/brand-recipe-list";
 import { JsonLd } from "@/components/json-ld";
+import { TrackUsage } from "@/components/track-usage";
 import { describeBrand } from "@/lib/ai-summary";
 import { buildBreadcrumbSchema } from "@/lib/structured-data";
 import {
@@ -75,6 +76,7 @@ export default async function BrandDetailPage({ params }: Props) {
 
   return (
     <article>
+      <TrackUsage event={{ type: "brand_view", brandId: brand.id }} />
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: "ホーム", path: "/" },

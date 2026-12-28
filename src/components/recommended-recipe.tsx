@@ -7,6 +7,7 @@ import {
   isGlutenFree,
   type RecommendedRecipe,
 } from "@/lib/types";
+import { OutboundRecipeLink } from "./outbound-recipe-link";
 import { Tag, TagGroup } from "./tag";
 
 /**
@@ -86,14 +87,13 @@ export function RecommendedRecipeCard({ recipe }: { recipe: RecommendedRecipe })
           ))}
         </TagGroup>
       </div>
-      <a
+      <OutboundRecipeLink
+        recipeId={recipe.id}
         href={recipe.url}
-        target="_blank"
-        rel="noopener noreferrer"
         className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-800 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-900"
       >
         {recipe.site_name}でレシピを見る ↗
-      </a>
+      </OutboundRecipeLink>
     </section>
   );
 }
