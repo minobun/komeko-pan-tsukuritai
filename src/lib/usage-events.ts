@@ -22,14 +22,44 @@ export const TRACKED_HOSTS: readonly string[] = [
 const BOT_USER_AGENT =
   /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|python-requests|curl\/|wget/i;
 
+/** 利用者が送信を断っているかどうか（サイトの設定と、ブラウザの追跡拒否の信号） */
+export type PrivacySignals = {
+  /** プライバシーポリシーのページで「送信しない」を選んだ */
+  optedOut: boolean;
+  doNotTrack: string | null | undefined;
+  globalPrivacyControl: boolean | undefined;
+};
+
+/** ブラウザの追跡拒否（Global Privacy Control / Do Not Track）が有効か */
+export function hasBrowserPrivacySignal(
+  signals: Pick<PrivacySignals, "doNotTrack" | "globalPrivacyControl">,
+): boolean {
+  return (
+    signals.globalPrivacyControl === true ||
+    signals.doNotTrack === "1" ||
+    signals.doNotTrack === "yes"
+  );
+}
+
+/**
+ * 計測（Vercel Web Analytics のページビューと、利用価値の計測の両方）を送ってよいか。
+ * サイトの設定で断っている、またはブラウザが追跡拒否の信号を出しているなら送らない。
+ */
+export function isMeasurementAllowed(signals: PrivacySignals): boolean {
+  return !signals.optedOut && !hasBrowserPrivacySignal(signals);
+}
+
+/** Vercel Web Analytics の beforeSend 用。送らないときは null を返すと、その1件は送られない */
+export function filterAnalyticsEvent<T>(event: T, signals: PrivacySignals): T | null {
+  return isMeasurementAllowed(signals) ? event : null;
+}
+
 /** 送るかどうかの判定に使う、ブラウザから読める値 */
-export type BrowserSignals = {
+export type BrowserSignals = PrivacySignals & {
   hostname: string;
   userAgent: string;
   /** 自動操作のブラウザなら true（navigator.webdriver） */
   webdriver: boolean;
-  doNotTrack: string | null | undefined;
-  globalPrivacyControl: boolean | undefined;
 };
 
 export function shouldTrack(
@@ -39,10 +69,7 @@ export function shouldTrack(
   if (!hosts.includes(signals.hostname)) return false;
   if (signals.webdriver) return false;
   if (!signals.userAgent || BOT_USER_AGENT.test(signals.userAgent)) return false;
-  // 追跡を断っているブラウザからは送らない
-  if (signals.doNotTrack === "1" || signals.doNotTrack === "yes") return false;
-  if (signals.globalPrivacyControl === true) return false;
-  return true;
+  return isMeasurementAllowed(signals);
 }
 
 /**

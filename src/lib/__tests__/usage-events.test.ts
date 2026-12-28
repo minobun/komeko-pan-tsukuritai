@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   buildRpcUrl,
+  filterAnalyticsEvent,
+  isMeasurementAllowed,
   shouldTrack,
   toRpcBody,
   usageEventKey,
@@ -12,6 +14,7 @@ const human: BrowserSignals = {
   userAgent:
     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
   webdriver: false,
+  optedOut: false,
   doNotTrack: null,
   globalPrivacyControl: undefined,
 };
@@ -50,6 +53,28 @@ describe("shouldTrack", () => {
     expect(shouldTrack({ ...human, doNotTrack: "1" })).toBe(false);
     expect(shouldTrack({ ...human, globalPrivacyControl: true })).toBe(false);
     expect(shouldTrack({ ...human, doNotTrack: "0", globalPrivacyControl: false })).toBe(true);
+  });
+});
+
+describe("送信を止める設定", () => {
+  const none = { optedOut: false, doNotTrack: null, globalPrivacyControl: undefined };
+
+  it("設定で止めた人・ブラウザが追跡拒否を出している人には送らない", () => {
+    expect(isMeasurementAllowed(none)).toBe(true);
+    expect(isMeasurementAllowed({ ...none, optedOut: true })).toBe(false);
+    expect(isMeasurementAllowed({ ...none, globalPrivacyControl: true })).toBe(false);
+    expect(isMeasurementAllowed({ ...none, doNotTrack: "1" })).toBe(false);
+  });
+
+  it("本番ドメインの普通のブラウザでも、設定で止めていれば利用状況を送らない", () => {
+    expect(shouldTrack({ ...human, optedOut: true })).toBe(false);
+  });
+
+  it("Vercel Web Analytics のページビューも、止めていれば送らない（null を返す）", () => {
+    const event = { type: "pageview" as const, url: "https://komeko-pan-tsukuritai.com/" };
+    expect(filterAnalyticsEvent(event, none)).toBe(event);
+    expect(filterAnalyticsEvent(event, { ...none, optedOut: true })).toBeNull();
+    expect(filterAnalyticsEvent(event, { ...none, globalPrivacyControl: true })).toBeNull();
   });
 });
 

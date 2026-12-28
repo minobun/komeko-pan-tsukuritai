@@ -1,8 +1,8 @@
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteAnalytics } from "@/components/site-analytics";
 import { SiteHeader } from "@/components/site-header";
 import { TrackUsage } from "@/components/track-usage";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -56,8 +56,9 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
-        {/* WBS 6.5: アクセス解析。Vercelダッシュボード側でAnalyticsを有効化して使う */}
-        <Analytics />
+        {/* WBS 6.5: アクセス解析。Vercelダッシュボード側でAnalyticsを有効化して使う。
+            送信を止める設定（/privacy）と、ブラウザの追跡拒否の信号に従う */}
+        <SiteAnalytics />
         {/* 利用価値の計測：タブで最初に開いたことだけを数える（README「利用価値の計測」） */}
         <TrackUsage event={{ type: "session_start" }} />
       </body>

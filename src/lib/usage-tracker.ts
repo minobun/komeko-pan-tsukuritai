@@ -7,6 +7,7 @@
  * - セッションIDはタブごとの乱数（sessionStorage）。タブを閉じると消える。
  */
 import { env } from "./env";
+import { readPrivacySignals } from "./usage-consent";
 import {
   buildRpcUrl,
   shouldTrack,
@@ -115,15 +116,12 @@ export function trackUsage(event: UsageEvent): void {
   if (typeof window === "undefined") return;
   try {
     browserTracker ??= createUsageTracker({
+      // 送信を止める設定は毎回読み直す（プライバシーポリシーのページで切り替えたらすぐ効く）
       signals: () => ({
+        ...readPrivacySignals(),
         hostname: window.location.hostname,
         userAgent: navigator.userAgent,
         webdriver: navigator.webdriver === true,
-        doNotTrack: (navigator as Navigator & { doNotTrack?: string | null })
-          .doNotTrack,
-        globalPrivacyControl: (
-          navigator as Navigator & { globalPrivacyControl?: boolean }
-        ).globalPrivacyControl,
       }),
       storage: getSessionStorage(),
       fetch: (url, init) => window.fetch(url, init),

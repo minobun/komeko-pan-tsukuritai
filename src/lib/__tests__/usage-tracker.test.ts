@@ -6,6 +6,7 @@ const human: BrowserSignals = {
   hostname: "komeko-pan-tsukuritai.com",
   userAgent: "Mozilla/5.0 (iPhone) Safari/604.1",
   webdriver: false,
+  optedOut: false,
   doNotTrack: null,
   globalPrivacyControl: undefined,
 };

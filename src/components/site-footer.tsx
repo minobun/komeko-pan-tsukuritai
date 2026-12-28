@@ -19,6 +19,11 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/privacy" className="hover:text-amber-800">
+                プライバシーポリシー
+              </Link>
+            </li>
             {/* 海外向けの英語ページ（日本語のナビとは分けて置く） */}
             <li>
               <Link href={EN_GUIDE_PATH} lang="en" className="hover:text-amber-800">
