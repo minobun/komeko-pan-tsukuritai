@@ -106,6 +106,15 @@ begin
   select count(*) into n from usage_events where session_id = 'bbbbbbbb-0000-0000-0000-000000000001';
   if n <> 1 then raise exception 'repeated session_start should stay 1, got %', n; end if;
 
+  -- 全体の上限（1時間500件）を超えた分は捨てる
+  delete from usage_events;
+  for i in 1..520 loop
+    perform log_usage_event(gen_random_uuid(), 'session_start');
+  end loop;
+  select count(*) into n from usage_events;
+  if n <> 500 then raise exception 'hourly global cap should keep 500 rows, got %', n; end if;
+  delete from usage_events;
+
   raise notice 'usage_events tests passed';
 end $$;
 
@@ -129,6 +138,42 @@ begin
     raise exception 'anon must not insert into usage_events directly';
   exception when insufficient_privilege then null;
   end;
+  begin
+    update usage_events set result = 'success';
+    raise exception 'anon must not update usage_events';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    delete from usage_events;
+    raise exception 'anon must not delete usage_events';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform nextval('usage_events_id_seq');
+    raise exception 'anon must not use the id sequence';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from usage_by_brand(7);
+    raise exception 'anon must not call usage_by_brand';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from usage_by_recipe(7);
+    raise exception 'anon must not call usage_by_recipe';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- 記録用の関数は、呼び出し側の検索パスに関係なく public のテーブルに書く
+do $$
+declare
+  p record;
+begin
+  select prosecdef, proconfig into p from pg_proc where proname = 'log_usage_event';
+  if not p.prosecdef or p.proconfig is null or not ('search_path=""' = any (p.proconfig)) then
+    raise exception 'log_usage_event must be security definer with an empty search_path: %', p;
+  end if;
 end $$;
 reset role;
 

@@ -47,7 +47,9 @@ create unique index if not exists usage_events_once_per_session
 create index if not exists usage_events_created_at_idx on usage_events (created_at);
 
 alter table usage_events enable row level security;
-revoke all on usage_events from anon, authenticated;
+-- Supabaseは新しいテーブル・連番に匿名ロールへの権限を自動で付けるので、明示的に外す
+revoke all on usage_events from public, anon, authenticated;
+revoke all on sequence usage_events_id_seq from public, anon, authenticated;
 
 -- サイトから呼ぶ記録用の関数。不正な組み合わせ・存在しないID・上限超えは黙って捨てる
 -- （エラーを返さない。計測の失敗でサイトの動作を変えないため）。
@@ -61,7 +63,8 @@ create or replace function log_usage_event(
 returns void
 language plpgsql
 security definer
-set search_path = public
+-- 権限を持って動く関数なので、検索パスを空にして別スキーマの同名オブジェクトに乗っ取られないようにする
+set search_path = ''
 as $$
 declare
   zero constant uuid := '00000000-0000-0000-0000-000000000000';
@@ -93,24 +96,24 @@ begin
   end if;
 
   if p_brand_id is not null
-    and not exists (select 1 from flour_brands where id = p_brand_id) then
+    and not exists (select 1 from public.flour_brands where id = p_brand_id) then
     return;
   end if;
   if p_recipe_id is not null
-    and not exists (select 1 from recipes where id = p_recipe_id and status = 'published') then
+    and not exists (select 1 from public.recipes where id = p_recipe_id and status = 'published') then
     return;
   end if;
 
   -- 1セッションの上限（自動操作で1つのタブから大量に送られた分を捨てる）
-  if (select count(*) from usage_events where session_id = p_session_id) >= 200 then
+  if (select count(*) from public.usage_events where session_id = p_session_id) >= 200 then
     return;
   end if;
   -- 全体の上限（公開キーで直接叩かれてもDBの容量を食い潰されないように）
-  if (select count(*) from usage_events where created_at > now() - interval '1 hour') >= 500 then
+  if (select count(*) from public.usage_events where created_at > pg_catalog.now() - interval '1 hour') >= 500 then
     return;
   end if;
 
-  insert into usage_events (session_id, event_type, brand_id, recipe_id, result)
+  insert into public.usage_events (session_id, event_type, brand_id, recipe_id, result)
   values (p_session_id, p_event_type, p_brand_id, p_recipe_id, p_result)
   on conflict (
     session_id,
@@ -119,7 +122,7 @@ begin
     coalesce(recipe_id, '00000000-0000-0000-0000-000000000000'::uuid)
   )
   -- 「作ってみた」だけは同じタブ内での答え直しを受け付ける（最後の答えを残す）
-  do update set result = excluded.result, created_at = now()
+  do update set result = excluded.result, created_at = pg_catalog.now()
     where usage_events.event_type = 'made_it';
 end;
 $$;
