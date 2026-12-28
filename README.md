@@ -79,7 +79,8 @@ Hobbyプランでは独自イベント（クリックなど）が使えないた
 - **記録しない:** IPアドレス、User-Agent、Cookie、端末の識別子、ログイン情報、閲覧URLやリファラ、自由記述。
 - **サービス側のログ:** 記録の送信先の Supabase は、通信の受け口のログ（IPアドレス・User-Agentなど）をサービスの運用のために短期間持つ。これは `usage_events` には入らず、集計にも使わない。
 - **置き場所:** セッションIDは Cookie ではなく `sessionStorage` に置く。Cookie はリクエストのたびにサーバーへ送られて期限まで残り、`localStorage` は日をまたいで残るため、どちらも「タブを閉じたら消える」にならない。
-- **送らない場合:** 本番ドメイン以外（プレビュー・ローカル）、ボットらしいUser-Agent、自動操作のブラウザ（`navigator.webdriver`）、Do Not Track / Global Privacy Control が有効なブラウザ。
+- **送らない場合:** 本番ドメイン以外（プレビュー・ローカル）、ボットらしいUser-Agent、自動操作のブラウザ（`navigator.webdriver`）、Do Not Track / Global Privacy Control が有効なブラウザ、プライバシーポリシー（`/privacy`）の「利用状況を送信する」を外したブラウザ。
+- **送信を止める設定:** `/privacy` のスイッチで選べる（初期はオン）。外すと、このブラウザからは利用状況の計測も Vercel Web Analytics のページビューも送らない（`beforeSend` で落とす）。設定は `localStorage` に印だけ残し、送信しない。Do Not Track / Global Privacy Control も同じく両方に効く。バナーは出さない。
 - 「作ってみた」に答えたことは、同じブラウザで二度聞かないために `localStorage` に「レシピIDと答え」だけを残す。これは送信しない。
 
 ### イベント
@@ -165,7 +166,11 @@ where created_at > now() - interval '1 day' group by 1 order by 1;
 - 匿名キーで呼べるのは `log_usage_event` だけ。`security definer` で動くため、`search_path` を空にして public のテーブルを名前つきで参照している。返り値はなく、受け付けたかどうかも返さない。
 - 集計関数（`usage_*`）は `anon` / `authenticated` から実行権限を外している（Supabase の SQL Editor か、シークレットキーからだけ呼べる）。
 
+### プライバシーポリシー
+
+`/privacy`（フッターからリンク）に、外部送信の送信先・送る情報・目的（Vercel Web Analytics と Supabase）、ブラウザに保存するもの、送信の止め方を載せている。送る中身を変えたら、`src/lib/privacy.ts` の一覧と最終更新日も直す。
+
 ### テスト
 
-- `npm test`: 送信の判定（本番ドメイン・ボット除外・二重送信防止）と、ボタン・リンクの動きのテスト。
+- `npm test`: 送信の判定（本番ドメイン・ボット除外・追跡拒否・送信を止める設定・二重送信防止）、ボタン・リンク・スイッチの動き、プライバシーポリシーのページのテスト。
 - `supabase/tests/usage_events.test.sql`: 記録・まとめ・上限・権限・集計のテスト。CI（`test.yml` の `db` ジョブ）が、Supabase と同じく新しいテーブル・関数に匿名ロールの権限が自動で付く状態（`supabase/tests/supabase-roles.sql`）を作り、全マイグレーションを当ててから実行する。
