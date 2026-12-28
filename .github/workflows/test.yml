@@ -65,6 +65,6 @@ jobs:
 
       - name: Run SQL tests
         run: |
-          for f in supabase/tests/*.sql; do
+          for f in supabase/tests/*.test.sql; do
             psql -v ON_ERROR_STOP=1 -f "$f"
           done
