@@ -3,9 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BakedBadge } from "@/components/baked-badge";
 import { JsonLd } from "@/components/json-ld";
+import { MadeItPrompt } from "@/components/made-it-prompt";
+import { OutboundRecipeLink } from "@/components/outbound-recipe-link";
 import { RecipeReviewList } from "@/components/recipe-review-list";
 import { SpecifiedFlourBadge } from "@/components/specified-flour-badge";
 import { Tag, TagGroup } from "@/components/tag";
+import { TrackUsage } from "@/components/track-usage";
 import { getRecipeById, getRecipes } from "@/lib/data";
 import { buildPageMetadata } from "@/lib/metadata";
 import {
@@ -81,6 +84,7 @@ export default async function RecipeDetailPage({ params }: Props) {
 
   return (
     <article>
+      <TrackUsage event={{ type: "recipe_view", recipeId: recipe.id }} />
       <JsonLd data={buildRecipeBrandListSchema(recipe)} />
       <JsonLd
         data={buildBreadcrumbSchema([
@@ -117,14 +121,13 @@ export default async function RecipeDetailPage({ params }: Props) {
       </div>
 
       <div className="mt-5">
-        <a
+        <OutboundRecipeLink
+          recipeId={recipe.id}
           href={recipe.url}
-          target="_blank"
-          rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-full bg-amber-800 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-900"
         >
           {recipe.site_name}でレシピを見る ↗
-        </a>
+        </OutboundRecipeLink>
       </div>
 
       {showMemo && (
@@ -216,6 +219,9 @@ export default async function RecipeDetailPage({ params }: Props) {
           listedBrandIds={listedFlours.flatMap((f) => (f.brand ? [f.brand.id] : []))}
         />
       </section>
+
+      {/* 1画面目は絞ったまま、作った人が感想の近くで答えられる位置に置く */}
+      <MadeItPrompt recipeId={recipe.id} />
     </article>
   );
 }

@@ -9,6 +9,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { filterRecipes } from "@/lib/filters";
+import { trackUsage } from "@/lib/usage-tracker";
 import type { BreadType, Recipe } from "@/lib/types";
 import { RecipeGrid } from "./recipe-grid";
 
@@ -86,7 +87,12 @@ export function RecipeFilters({ recipes, breadTypes, brands }: Props) {
           <select
             className={selectClass}
             value={brandId}
-            onChange={(e) => updateParam("brand", e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              updateParam("brand", value);
+              // 利用価値の計測：銘柄で絞り込んだ（「すべて」に戻したときは数えない）
+              if (value) trackUsage({ type: "brand_select", brandId: value });
+            }}
           >
             <option value="">すべて</option>
             {brands.map((brand) => (
